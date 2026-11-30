@@ -6081,3 +6081,39 @@ The dependency checklist now distinguishes a passed tracked-code sub-gate from u
 - **BLOCKED:** external automation and Railway dependency inventory; Alpaca masked fingerprint, positions/open orders and immutable order IDs; April deployment/log ownership join; full Clean `/data` export/checksum and credential-free restore; rollback proof; current and projected Railway cost.
 
 The next executable action remains an operator/provider evidence export, not a compute stop: capture Railway service dependency/health-check/automation inventory plus current Clean cost; export and checksum all of Clean `/data`; retrieve the private Alpaca read-only package; then exact-join orders and rehearse restore without credentials. Only after those gates pass may stopping Clean compute while retaining its volume and disabling duplicate auto-deploy be proposed. The documented operator-controlled `AUTO_TRADING=false` containment remains a recommendation after export/checksum and was **not executed**. **3 days remain to Dec 1.** No ownership, pause, consolidation, reconciliation, cost reduction, profitability, or milestone acceptance is claimed.
+
+
+## 2026-11-30 — Dec 1 acceptance dry-run and conditional shutdown/export plan
+
+### Objective and read-only evidence
+
+Run the five-milestone acceptance review one day before the hard date and pre-stage a safe preservation/consolidation plan without changing either environment. Observation window: 2026-11-30 09:03–09:05 CST. Read-only calls were limited to `/paper/deployment-info`, `/paper/status`, `/paper/daily-audit`, and `/paper/journal`; current main and the latest handoff were inspected. No broker call, `/paper/run`, report compilation, state/history mutation, deploy, merge, pause, runner/halt/credential/volume/service/automation change, or order action occurred.
+
+Both services remain on exact SHA `78d36138198eeec0895ecef998539467e4943edb` and their unchanged deployment IDs. Both declare `places_orders=false`; the exact tree still has no tracked broker submitter. Clean completed a runner cycle at 09:00:24 CST with entries blocked by its retained risk halt/self-defense. It remains internally flat at -$26,064.31, accounting WARN with 193 coverage/50 economic issues, and ledger FAIL with unchanged 55 rows, 37 projected state rows, 18 omissions and hash `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`.
+
+Splendid completed its last reported cycle without runner error, is internally flat at $13,131.42, and passes risk/accounting/ledger checks. Its ledger advanced from 268 to 270 rows after one matched internal BWXT lifecycle on 2026-11-27: entry `ee96f69d0ab347fbb2e0cfa6bf2f5509` at 09:42:37 CST and exit `947b0822a5dd4b4bba891200e76562fa` at 09:49:33 CST for internal P/L +$0.40. Current-epoch ledger/state parity is exact at 182 rows; current ledger hash is `c4ffc1a04d9eee61828ab2492397a08599174b0e8a3ea27c6892fde859973ab2`. The journal still exposes no broker/order/client ID field, so this lifecycle is simulation evidence only.
+
+### Dec 1 milestone dry-run
+
+| Required outcome | Status on Nov 30 | Evidence / blocker |
+| --- | --- | --- |
+| 1. Verified Alpaca PAPER order ownership and one safe writer | **FAIL/BLOCKED** | April orders are proven PAPER and `access_key` sourced; current tracked code has no writer; exact Clean/Splendid ownership, active key client and immutable order/log join remain unavailable. |
+| 2. Broker/internal ledger reconciled or remaining exceptions documented | **PARTIAL** | Clean's 18 projection omissions, 193 accounting gaps and the unmatched 26-order April API batch are explicitly preserved; no broker-to-runtime reconciliation or current broker position/open-order proof exists. No P/L is fabricated. |
+| 3. Verified guards/runtime stability and no live orders | **PARTIAL/PASS for tracked runtimes only** | Same exact paper-only/no-writer SHA, Clean halt works, Splendid checks pass and both runners are stable. An external/untracked client using the key remains unexcluded; private broker state is unavailable. |
+| 4. Measured Railway monthly cost reduction without evidence loss | **FAIL/BLOCKED** | No provider-measured Clean baseline, retained-volume projection, or realized saving is recorded; no service was stopped. |
+| 5. Independently verified net paper performance after costs with complete closed-trade coverage | **FAIL/BLOCKED** | Broker-verified complete coverage and fees/slippage are unavailable. Splendid's current 30-row internal journal sample is net -$33.27, profit factor 0.75 and 38.89% win rate; it cannot support positive expectancy or profitability. |
+
+Unless the missing provider/broker package arrives before the review, the milestone set must be reported failed on Dec 1 rather than extended.
+
+### Conditional shutdown/export plan — prepared, not executed
+
+1. **Freeze evidence first:** record both deployment/service/project IDs, exact SHA, masked variable names, public status/audit/journal snapshots, April Alpaca screenshots/activity, and April Railway deployment/log history if recoverable.
+2. **Export Clean completely:** copy the entire mounted `/data` tree, including state, journals/backups, canonical ledger, runtime controls, snapshots, forensic archives and recovery/successor markers. Produce per-file hashes and a manifest with volume ID, `/data` mount, region and capacity. Do not omit or rewrite failed evidence.
+3. **Prove restore without authority:** attach a copy to an isolated credential-free, non-writing sandbox. Require ledger hash `7f587d15...`, 55 rows, 37 state rows, all 18 omissions, retained halt, 193/50 accounting exceptions, and zero broker authority. Any automatic repair or cleared halt fails restore acceptance.
+4. **Capture broker and dependency state:** obtain a masked Alpaca PAPER fingerprint, current positions/open orders, immutable April order/activity IDs, and Railway dependency/health-check/automation inventory. Exact-join or enumerate every unmatched exception.
+5. **Contain Clean reversibly:** only after steps 1–4, operator sets only Clean `AUTO_TRADING=false` and redeploys the same reviewed SHA while retaining service, volume and credentials. Verify runner disabled, no new rows, unchanged hashes/halt, and Splendid health. This is a recommended operator action, not executed here.
+6. **Measure before shutdown:** capture Clean compute/storage monthly baseline and the projected cost with compute stopped but volume retained. No cost-saving claim until an actual billing delta is observed.
+7. **Stop compute last:** only after broker ownership, restore, dependency, containment and cost gates pass, stop Clean compute and disable duplicate auto-deploy while retaining the volume and export. Preserve rollback metadata; never delete the project or volume.
+8. **Rollback:** if an accepted dependency fails, restart the same Clean service at the recorded SHA with its retained volume. Do not re-enable `AUTO_TRADING` until broker ownership/single-writer acceptance is independently re-established.
+
+**1 day remains to Dec 1.** No pause, shutdown, consolidation, cost reduction, ownership, broker reconciliation, positive expectancy, profitability, or milestone acceptance is claimed.
