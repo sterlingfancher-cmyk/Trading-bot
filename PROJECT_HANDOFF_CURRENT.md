@@ -1,9 +1,28 @@
+# Project Handoff — start here (December 1, 2026, Central)
+
+Repository: sterlingfancher-cmyk/Trading-bot. Owner: primary engineering agent. Read the live [roadmap #328](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/328), current main and open PRs before starting. This section supersedes dated instructions below. Do not reset the missed December 1 deadline or treat scheduled runs as completed engineering.
+
+**Resume here:** [PR #327](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/327) is open, not merged or deployed at this check. Head b059386d72ffaa35c35477e77fe31bb6d628f7c3 pins ledger owner and target interface in the cutover contract. 16 focused tests passed locally; all four exact-head workflows report success. Inspect the published diff, affected invariants, Gunicorn smoke steps and current mergeability against latest main. Revalidate if the head changes. Merge only after required gates; verify settled Splendid deployment and runtime before marking shipped.
+
+**Engineering path (#84):** Next implement the isolated ledger writer adapter and state coordinator. Test long/short entries, partial/final exits, retry after interruption between journal/ledger/state, and competing writers. Require exactly one event per fill, matching quantities, equity and P/L, intact hash chain, and rollback/restart without history edits. Compare projections on identical inputs. No automatic production writer activation. Keep rules sole execution authority, AI shadow-only, paper-only, hard-risk limits intact. Never clear a halt for acceptance or casually call /paper/run.
+
+**Separate operational track (#324/#325):** Splendid (splendid-creativity, web-production-e1796.up.railway.app) is the authoritative INTERNAL simulator. Clean (dazzling-dedication, trading-bot-clean.up.railway.app) is a separate legacy service with a volume and retained halt. Alpaca PAPER is a third accounting context. On Dec 1 morning both services reported 78d36138198eeec0895ecef998539467e4943edb and places_orders=false. Splendid passed with 272 ledger rows and 184 current-epoch rows matching state. Clean had 55 ledger rows, 37 state rows and 18 omissions. Neither current journal provides broker order IDs. Pre-close report: Splendid equity $13,229.83, realized +$9.77 and unrealized +$88.65 (simulation, not broker or final close). Profitability not demonstrated.
+
+The [Dec 1 hard review](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/325#issuecomment-7315311645) accepted 0/5 milestones fully. April API fills, operator confirmation of no manual trades, attribution of the April NVDA order to Clean, and Clean volume evidence were already supplied. Reuse the dated records below. Other April orders must not be attributed as exact matches without evidence. Current broker ownership/open orders/positions, full reconciliation, restorable Clean backup, provider dependencies and measured savings remain separate gates. Preserve evidence; no Clean stop, deletion, broker changes or credentials requested in chat. Verify rollback and obtain required operator cutover decision before stopping compute/auto-deploy; verify next normal release reaches Splendid only and measure actual savings. Unavailable provider evidence does NOT block isolated #84 engineering.
+
+**After stabilization:** #321 owns session performance evidence (net costs, drawdown, holding time, exit reasons; Nov 11 low-participation case). #202 owns the frozen hold_10d comparison. No duplicate jobs, tuning on the forward sample or promotion without VALIDATION_POLICY.md gates.
+
+**Cadence and accountability:** Existing engineering task 6aa2a44f99ec8191bb987523ff3f984b (9 am Central Mon–Sat) now advances the first unblocked architecture dependency. Existing pre-close task 6aa89db639708191b585c791625a71d8 (2:45 pm Central weekdays) reports one concise update in the main chat: trades, P/L, engineering change, test/outcome, next action. Distinguish unavailable from zero and pre-close from final. No repeated screenshot requests. Escalate only a specific owner-only decision; name what it blocks. Do not create duplicate tasks. Update this handoff with actual PRs, tests and deployment evidence.
+
+Historical source: full Dec 1 checkpoint at 48a7899b454514e6f59e615868c1b97f6185ba28, including the November evidence and earlier main history. The following entries and prior summary are archival, not current priorities.
+
+---
 # Project Handoff — Authoritative Current Trading Runtime
 
-Last updated: 2026-11-04 (checkpoint consolidation; latest runtime evidence below is dated 08:59:53 CST)
+Last updated: 2026-11-07 (checkpoint consolidation; latest runtime identity evidence below is dated 09:03:10 CST)
 Repository: `sterlingfancher-cmyk/Trading-bot`
 Current priority: **Issue #325 emergency stabilization and broker/runtime reconciliation**, with related Issue #324.
-Latest verified runtime-code commit: `92c23ed45ea9abcf074956bb37d326239de47768`, recorded on both Clean and Splendid in the November 4 checkpoint.
+Latest verified runtime-code commit: `78d36138198eeec0895ecef998539467e4943edb`, recorded on both Clean and Splendid in the November 6 checkpoint.
 This documentation update does not establish a new deployment or runtime acceptance.
 
 ## Current status and next executable action
@@ -15,24 +34,28 @@ historical broker-submit conclusion.
 
 | Context | Latest verified finding | Remaining limitation |
 | --- | --- | --- |
-| Splendid / `web-production-e1796.up.railway.app` | Authoritative internal paper simulation; November 4 audit passed with 181 chain-valid ledger rows, 93 current-epoch rows, exact projection parity and clean accounting/risk/runner/market data. One MU simulated short was open. | Internal simulation activity is not evidence of Alpaca broker orders or broker P/L. |
-| Clean / `trading-bot-clean.up.railway.app` | Historical submit-capable source was successfully deployed here. Current tracked code has no active broker-order path. Legacy internal state remains halted and unreconciled. | Clean is not yet proven dispensable; preserve its configuration, volume and rollback evidence. |
-| Alpaca PAPER brokerage | Separate account and evidence source. Clean's historical source/deployment can corroborate some possible order origins. | Immutable order/fill IDs, key-to-account binding, current open orders and other credential consumers remain unverified. |
+| Splendid / `web-production-e1796.up.railway.app` | Authoritative internal paper simulation; November 6 audit passed with 188 chain-valid ledger rows, 100 current-epoch rows, exact projection parity and clean accounting/risk/runner/market data. The MU/MTZ simulated shorts closed and the account was flat. | Internal simulation activity is not evidence of Alpaca broker orders or broker P/L. |
+| Clean / `trading-bot-clean.up.railway.app` | Verified historical Alpaca PAPER API-key consumer. Nine successive April 21 ARM/SNOW-capable submit revisions ran successfully only here; current tracked code has no active broker-order path. Legacy state remains halted and unreconciled. | The repeated-deploy mechanism is strong attribution evidence but individual broker fills are not joined; preserve configuration, volume and rollback evidence. |
+| Alpaca PAPER brokerage | Screenshots prove displayed April orders were filled market orders from source `access_key`; the user's no-manual-trades statement is retained as operator attestation. The Apr 22 batch is compatible with Clean's broader April revision family, not with only the final revision. | Immutable order/client IDs, key-to-service binding, current open orders, exact timestamp timezone and other credential consumers remain unverified. |
+| Historical Tradier integration | Focused November 7 scan found an Apr 9-10 production-endpoint Tradier option-order function in 83 revisions deployed across both Railway projects. The function was dead in every inspected snapshot: exactly one `place_trade(` occurrence (its definition), no scheduler, and the `/webhook` route never called it. A successor without Tradier deployed successfully to both services. | This is evidence of historical provider configuration, not evidence that a Tradier order executed. Current Railway credential presence remains unavailable without authenticated configuration access. |
 
-**Completed investigation:** the submit-capable Clean revision
-`c24fd2b482257fb60dbede38fa77d833c6d4da31` did not retain broker order IDs,
-statuses or fill prices. Its local SQLite rows record submit attempts using a
-pre-submit quote; they cannot establish fill ownership or broker P/L. The
-inspected source universe does not explain SNOW/ARM/NFLX. Current tracked
-runtime code has no active broker submitter, but this does not exclude manual
-orders, an external service or another credential consumer.
+**Completed investigation:** Alpaca screenshots prove API-key submission but
+not deterministic service ownership. At least 24 Apr 22 orders share one
+submitted timestamp, mix buys and sells, and include symbols outside final
+Clean revision `c24fd2b...`; that one revision cannot explain the complete
+batch. Focused history now proves nine successive ARM/SNOW-capable, mixed-order
+revisions were successfully deployed on Clean and failed on Splendid. Their
+ungated import-started schedulers and lack of open-order deduplication provide a
+credible rapid-redeploy duplication path. No revision retained broker IDs, so
+this remains strong attribution rather than an exact fill join.
 
-**Next executable action:** obtain read-only Alpaca PAPER April 10–22
-order/activity evidence with immutable order/client IDs, timestamps, status,
-quantity and fill prices, plus current open orders and key/client usage.
-Bind Clean's configured keys to the recorded paper-account fingerprint without
-exposing secrets. Match fills to Clean or explicit exceptions, retaining
-ambiguity. Recovered `trading.db` rows are optional corroboration only.
+**Next executable action:** obtain read-only Alpaca PAPER April 13–22 order
+details with immutable order/client IDs and timestamp timezone, plus current
+broker positions/open orders and masked key/client usage. Test the Apr 22 batch
+against the nine Clean deployment IDs and bind every order to Clean or an
+explicit exception without exposing secrets. Also capture only the presence or
+absence (never values) of any retained Tradier credential variables in both
+Railway services. Recovered local rows remain optional corroboration only.
 
 **Consolidation remains blocked:** establish current broker ownership and
 reconciliation, then capture Railway cost baseline, Clean configuration/volume
@@ -50,8 +73,12 @@ or restart descriptions as permission to manually change current state.
 `checkpoint/emergency-stabilization-20261104`, commit
 `1e31ba7eae628503cf266cc5f2224a4b31a7ef80`, source blob
 `58f3ec31dce4db0fcaed2ce4282ae7cff46a2dec`.
-Latest issue record:
-https://github.com/sterlingfancher-cmyk/Trading-bot/issues/325#issuecomment-6634006832.
+Latest issue records:
+https://github.com/sterlingfancher-cmyk/Trading-bot/issues/324#issuecomment-6708711400
+and
+https://github.com/sterlingfancher-cmyk/Trading-bot/issues/325#issuecomment-6708711708.
+The November 7 checkpoint is on
+`checkpoint/emergency-stabilization-20261107`.
 The existing main history and all checkpoint sections are preserved below.
 When resuming, read current main and the latest Issue #325 checkpoint; verify
 fresh runtime evidence before any operational decision.
@@ -4559,3 +4586,1594 @@ remains the Alpaca-generated PAPER order/activity export plus key/client usage
 inventory. A recovered Clean `trading.db` is optional corroborating attempt
 evidence only and must not be treated as the broker ledger. No consolidation,
 pause or single-writer acceptance is claimed.
+
+## 2026-11-05 Issues #324/#325 — Alpaca screenshots prove API orders but contradict the final Clean revision
+
+Emergency stabilization remains the only objective. Eight user-supplied Alpaca
+PAPER order-table screenshots (`IMG_2455.png` through `IMG_2462.png`) were
+inspected read-only and hashed locally; the SHA-256 checksum-manifest digest is
+`818d6a84ac09b43a678727125ee345c67348713b0bb181a0a3c876b4460bb353`.
+They materially narrow the ownership question without changing any runtime,
+service, credential, volume, runner, halt, strategy, ML, research, deployment
+or automation state.
+
+Every visible broker row is a market order with status `filled` and source
+`access_key`. This is independent evidence that the displayed orders were
+submitted by an API-key consumer rather than through the manual dashboard.
+The screenshots do not expose immutable order ID or client order ID and do not
+identify which service held the key, so they cannot yet establish a
+deterministic runtime-to-order join.
+
+The dominant Apr 22 group contains at least 24 distinct visible filled rows,
+all showing submitted time `Apr 22, 2026, 03:01:15 AM`. Representative rows
+include NVDA sell 78, AVGO sell 1, ARM buy 85, PANW buys 12/100/1, CRWD buys
+1/4, MSFT buys 5/1, AMD sell 154, NFLX sells, META sell 25, INTC sell 327 and
+SNOW buy 100. Fill times cluster between 08:30 and 08:33 AM. The table itself
+does not state its display timezone; ownership conclusions below therefore do
+not rely on timezone conversion.
+
+This Apr 22 group is incompatible with the exact final Clean revision
+`c24fd2b482257fb60dbede38fa77d833c6d4da31` as a complete explanation:
+
+- the group is at least six times the revision's four-entry-per-cycle cap;
+- it mixes buys and sells in one submitted-time group, while the revision's
+  entry path is buy-only and its only sell path liquidates all open positions
+  after a drawdown trigger;
+- NVDA, AVGO, ARM, NFLX, META, INTC and SNOW are outside that revision's
+  ten-symbol entry universe; and
+- the shared submitted time is later than the successful Clean removal of the
+  submit path (`82cee66...` at `2026-04-22T02:04:17Z`) and Alpaca client
+  (`3dc61149...` at `2026-04-22T02:10:20Z`) if the dashboard uses either UTC
+  or a United States local timezone. The source incompatibilities stand even
+  if the dashboard timezone is not one of those.
+
+The screenshots also show an older access-key sequence: INTC buy 327 submitted
+Apr 21 13:22:09 and sell 9 submitted 13:21:58, INTC buy 9 and AVGO buy 1 near
+09:07, plus NVDA buy 78, META buy 25 and AMD buys 73/81 on Apr 13. Focused
+history inspection found an earlier Alpaca-PAPER implementation at
+`ff8069701902d4e1d56448ff035f4c868e23a3ca`: it supports both long and short
+entries, manages both directions, and includes NVDA/AMD/META/AVGO/NFLX/INTC in
+its universe. GitHub commit status binds that exact commit to a successful
+Clean deployment (`dazzling-dedication - Trading-bot`, deployment
+`12250b02-5487-4f0b-a1be-dda64d1498ca`) while Splendid failed it. This makes
+Clean a credible historical API-key consumer for the Apr 13/21 symbol set, but
+still not a proven order owner: that implementation has a three-position cap,
+checks that the market is open, does not provide a client-order namespace and
+does not retain broker IDs. Symbol overlap and a successful deployment are
+corroboration, not a fill join.
+
+The corrected ownership map is therefore:
+
+- **historical API-key consumer:** Clean is verified to have run multiple
+  Alpaca PAPER submit-capable revisions, including the mixed-direction April
+  implementation and the bounded final revision;
+- **Apr 22 broker batch owner:** an unidentified `access_key` consumer,
+  earlier revision or external process. The final Clean revision is excluded
+  as a complete source and must not be credited with this batch without new
+  broker/key evidence;
+- **current internal-simulation writer:** Splendid;
+- **current broker writer:** none in tracked current runtime code, but active
+  external/untracked key consumers and current Alpaca open orders remain
+  unverified.
+
+Read-only runtime observations at 09:03–09:06 CST show both services have
+advanced together to exact main SHA
+`78d36138198eeec0895ecef998539467e4943edb`; both deployment-info endpoints
+declare `places_orders=false`. Clean remains flat at `-26064.31`, halted and
+entry-blocked. Splendid holds internal-simulation MU and MTZ shorts, with
+equity `13151.38`, cash `11673.959501518026`, unrealized P/L `171.38`, and a
+profit-guard entry pause. These are not broker positions. Splendid's compact
+audit passes at `2026-11-05 09:06:28 CST`: 186 chain-valid ledger rows, 98
+current-epoch rows, exact state-projection parity, zero accounting coverage or
+economic issues, reconstructed MU/MTZ state matching the account, and
+risk/runner/market-data PASS. Clean's retained accounting and ledger failures
+remain a separate context.
+
+Consolidation remains fail closed. Acceptance now requires this smaller,
+explicit checklist:
+
+1. Export Alpaca PAPER order details for the Apr 13–22 rows with immutable
+   order ID, broker/client order ID, submitted/accepted/filled/canceled times,
+   side, quantity and status; record current broker positions and open-order
+   count from the same dated source.
+2. Obtain masked Alpaca key/client usage evidence and bind each key fingerprint
+   to a service or explicit exception without revealing account numbers or
+   credentials. Treat the Apr 22 03:01 batch as unresolved until this is done.
+3. Match broker orders/fills/positions against candidate runtime rows and
+   deployment windows. Preserve unmatched records; never infer fill prices or
+   P/L from local attempt rows.
+4. At the decision boundary verify exact deployed SHA parity, risk,
+   accounting, canonical-ledger parity, runner permissions and rollback state,
+   while keeping broker and simulation reporting source/date separated.
+5. Measure Railway monthly cost and prove Clean configuration plus persistent
+   volume retention/restore before proposing a Clean compute stop or duplicate
+   auto-deploy disable.
+
+There are 26 days to the 2026-12-01 hard review. Because no evidence yet proves
+that all API-key submitters are inactive, the precise operator-controlled
+pause recommendation is unchanged: first identify the active key consumer and
+capture broker/service pre-state; then pause only that submitter through its
+documented writer control (or revoke only its key after dependency and rollback
+verification), and confirm no new orders. No pause, stop, credential change,
+consolidation or single-writer acceptance is claimed. The next executable step
+is the immutable Alpaca order-detail/client-key export for the Apr 22 batch,
+not another strategy or architecture change.
+
+## 2026-11-06 Issues #324/#325 — Clean deployment family explains the missing ARM/SNOW source path
+
+Emergency stabilization remains the only objective. The focused action was to
+test the unresolved Apr 22 `access_key` batch against the complete nearby
+submit-capable source/deployment lineage rather than only the final revision.
+No runtime, service, credential, volume, runner, halt, strategy, ML, research,
+deployment or automation mutation was performed.
+
+Nine successive April 21 revisions contain Alpaca PAPER submit calls and a
+universe that includes ARM and SNOW. Every one received a successful Railway
+status for Clean (`dazzling-dedication - Trading-bot`) and a failed status for
+Splendid (`splendid-creativity - web`):
+
+- `704a34e478a9f9663c3ebfb67545de45d24d7070`
+- `0912cb7c8e00954736403c66e6aa983053c4c296`
+- `2f25136962a162a4761c6e83f68a589269d454a7`
+- `3c7569708b34592097d9d9e403dec9cfd96f1564`
+- `0997200bb7f718729d29ef4b950dd71f48a7d932`
+- `6f1096ddf525224c795e9e1047512894f0cd8431`
+- `b83e403d70c9524eae009fe0ef0b2ae9ba15f106`
+- `ab7bb485f4dfbd7294a942bee084fe4da77140fb`
+- `5e1414ebb00c9d1a9f26c7e23e5dc85a962a6f1a`
+
+The sequence spans source commits from 16:55:13 through 18:12:06 CDT. The
+first and last Clean deployment IDs are
+`d2dcbddb-a145-4467-9800-ac8b005e6c7f` and
+`6de37584-cd1d-4ef8-a9e0-5d46d73a0273`. Each inspected revision uses the
+hard-coded `https://paper-api.alpaca.markets` endpoint, reads APCA credentials,
+starts a scheduler during module import, invokes `run_bot()` before its first
+300-second sleep, and has neither a broker-market-clock gate nor an
+`AUTO_TRADING` gate. Each sets `MAX_POSITIONS = 5`; the family supports market
+buys and market sells through entry, trailing-stop, rotation and, in some
+revisions, short logic. Across the family its universe covers the screenshot
+symbols including ARM, SNOW, NVDA, AVGO, AMD, META, INTC, NFLX, MSFT, PANW and
+CRWD.
+
+None of these revisions queries or deduplicates open orders, supplies a
+`client_order_id`, or persists the returned broker order. Rapid successful
+redeploys could therefore start a fresh immediate scheduler nine times and
+submit overlapping pending orders before positions or orders were visible to a
+new process. A five-entry cap applies per process cycle, not across the deploy
+sequence, and sell paths can add further orders. This is a concrete mechanism
+capable of producing more than the 24 visible Apr 22 rows and resolves the
+previous source-universe objection for ARM/SNOW. The immediately following
+`ce24a544f9b72bf6d199fa5604531cc572eb5b5d` at 18:19:27 CDT retained the
+universe/scheduler but no longer submitted orders; it also succeeded only on
+Clean (deployment `8cb9d9c5-b412-4282-80df-8237ee182904`).
+
+This does not complete broker attribution. The screenshots' shared submitted
+time `Apr 22, 2026, 03:01:15 AM` has no displayed timezone and is not yet bound
+to an individual deployment/order attempt. The screenshots omit immutable
+order and client-order IDs. The user's statement that no manual trades were
+placed is retained as operator attestation and makes an automated API consumer
+the expected source, but it is not independent key-to-service evidence. Clean
+is now the only tracked, successfully deployed runtime family proven capable
+of the full symbol/direction pattern; another untracked/external consumer of
+the key cannot yet be excluded.
+
+Fresh read-only runtime evidence keeps current contexts separate. At
+09:01–09:06 CST, Clean and Splendid both remain on exact main SHA
+`78d36138198eeec0895ecef998539467e4943edb` and both declare
+`places_orders=false` and `read_only=true`. Clean remains flat at
+`-26064.31`, halted and entry-blocked. Its 09:06:58 compact audit remains FAIL
+with 193 accounting coverage issues, 50 economic issues, 18 state rows missing
+from the canonical projection, parity false, and risk/self-defense latched;
+the runner itself is active and PASS. No halt was cleared.
+
+Splendid closed the internal-simulation MU short under execution
+`d446a3eebd604431a0c98f947a502d43` for `+104.37` and the MTZ short under
+execution `3c8ddf5913f54c1fa9accb6c41445412` for `+70.94`; these are internal
+ledger executions, not broker orders. At 09:05:49 CST Splendid was flat at
+cash/equity `13155.30757677119` / `13155.31`. Its compact audit passes with
+188 chain-valid ledger rows, 100 current-epoch rows, exact state-projection
+parity, zero accounting coverage/economic issues, reconstructed flat state,
+and risk/runner/market-data PASS.
+
+The explicit owner boundary is now:
+
+- **historical tracked broker-capable runtime:** Clean, verified across the
+  exact full-symbol revision family and successful deployments;
+- **Apr 22 batch attribution:** strongly consistent with repeated Clean
+  redeploys, but not accepted order-by-order without broker IDs/timezone and
+  key-client evidence;
+- **current internal-simulation writer:** Splendid, healthy and currently
+  flat;
+- **current broker writer:** none in tracked current code; current Alpaca
+  positions/open orders and other key consumers remain unverified.
+
+Consolidation remains fail closed. The acceptance checklist is:
+
+1. Obtain immutable Alpaca PAPER order/client IDs and timestamp timezone for
+   Apr 13–22, plus a dated current broker position and open-order count.
+2. Bind the masked key/client usage to Clean's nine deployment IDs or retain an
+   explicit external/unmatched exception; never expose credentials or account
+   numbers.
+3. Match broker orders/fills/positions to submitted time, symbol, side and
+   quantity plus any recovered local attempt rows. Do not invent missing fills
+   or combine broker and simulation P/L.
+4. At the decision boundary verify exact SHA parity, order permissions,
+   risk/accounting/canonical-ledger state, rollback, and source-dated reporting.
+5. Measure Railway monthly cost and prove Clean configuration plus persistent
+   volume retention/restore before proposing a Clean compute stop or duplicate
+   auto-deploy disable.
+
+There are 25 days to the 2026-12-01 hard review. The exact blocker is private
+broker/key evidence unavailable through the connected Alpaca market-data tool:
+immutable order/client IDs, timestamp timezone, current open orders and
+key-client usage. The safe operator-controlled action remains read-only capture
+of those fields. If a still-active unintentional submitter is identified,
+capture pre-state and pause only that writer through its documented control (or
+revoke only its key after dependency/rollback verification), then confirm no
+new broker orders. No pause, stop, credential change, consolidation or
+single-writer acceptance is claimed.
+
+## 2026-11-14 Issues #324/#325 — visible Alpaca PAPER order inventory normalized
+
+Emergency stabilization remains the only objective. This run converted the
+eight preserved Alpaca PAPER order-table screenshots, `IMG_2455.png` through
+`IMG_2462.png`, from representative examples into a row-level visible-order
+inventory. No service, runner, halt, variable, credential, order, volume,
+deployment, strategy, ML, research or automation state was changed.
+
+At 09:00 CST, GitHub main, Clean and Splendid still matched exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both declared
+`places_orders=false`. Only each runtime's read-only
+`/paper/deployment-info` endpoint was called.
+
+The screenshots contain 33 unique, fully readable filled market-order rows:
+25 in the Apr 22 queued batch, four additional Apr 21 rows and four Apr 13
+rows. One Apr 22 CRWD row appears again at the top of the older-page capture;
+it is counted once. Every row shows source `access_key`. The normalized
+inventory is:
+
+| session shown | asset | side | quantity | average fill | submitted at (dashboard) | filled at (dashboard) |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| Apr 22 | NVDA | sell | 78 | 200.545513 | 03:01:15 AM | 08:33:01 AM |
+| Apr 22 | AVGO | sell | 1 | 406.51 | 03:01:15 AM | 08:31:16 AM |
+| Apr 22 | ARM | buy | 85 | 181.00 | 03:01:15 AM | 08:30:54 AM |
+| Apr 22 | PANW | buy | 12 | 176.586667 | 03:01:15 AM | 08:32:21 AM |
+| Apr 22 | CRWD | buy | 1 | 456.33 | 03:01:15 AM | 08:31:26 AM |
+| Apr 22 | MSFT | buy | 5 | 425.574 | 03:01:15 AM | 08:32:06 AM |
+| Apr 22 | MSFT | buy | 1 | 425.63 | 03:01:15 AM | 08:30:24 AM |
+| Apr 22 | CRWD | buy | 1 | 457.90 | 03:01:15 AM | 08:31:46 AM |
+| Apr 22 | AMD | sell | 154 | 289.44987 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | NFLX | sell | 1 | 92.95 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | CRWD | buy | 4 | 456.695 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | CRWD | buy | 1 | 456.00 | 03:01:15 AM | 08:30:20 AM (later overlapping capture) |
+| Apr 22 | MSFT | buy | 5 | 425.17 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | PANW | buy | 100 | 176.9235 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | PANW | buy | 1 | 176.95 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | MSFT | buy | 1 | 426.22 | 03:01:15 AM | not visible in preserved crop |
+| Apr 22 | META | sell | 25 | 673.2312 | 03:01:15 AM | 08:31:03 AM |
+| Apr 22 | NFLX | sell | 1 | 92.94 | 03:01:15 AM | 08:30:41 AM |
+| Apr 22 | INTC | sell | 327 | 68.14 | 03:01:15 AM | 08:32:51 AM |
+| Apr 22 | CRWD | buy | 4 | 456.2825 | 03:01:15 AM | 08:32:46 AM |
+| Apr 22 | SNOW | buy | 100 | 152.1433 | 03:01:15 AM | 08:32:43 AM |
+| Apr 22 | PANW | buy | 1 | 176.40 | 03:01:15 AM | 08:30:39 AM |
+| Apr 22 | NFLX | sell | 1 | 93.44 | 03:01:15 AM | 08:31:48 AM |
+| Apr 22 | PANW | buy | 12 | 176.1825 | 03:01:15 AM | 08:32:45 AM |
+| Apr 22 | CRWD | buy | 1 | 455.89 | 03:01:15 AM | 08:30:32 AM |
+| Apr 21 | INTC | buy | 327 | 66.10 | 01:22:09 PM | 01:22:11 PM |
+| Apr 21 | INTC | sell | 9 | 66.13 | 01:21:58 PM | 01:21:59 PM |
+| Apr 21 | INTC | buy | 9 | 67.28 | 09:07:02 AM | 09:07:02 AM |
+| Apr 21 | AVGO | buy | 1 | 397.76 | 09:07:01 AM | 09:07:02 AM |
+| Apr 13 | NVDA | buy | 78 | 186.355 | 08:30:47 AM | 08:35:00 AM |
+| Apr 13 | META | buy | 25 | 628.1572 | 08:30:47 AM | 08:36:35 AM |
+| Apr 13 | AMD | buy | 73 | 245.481233 | 08:30:47 AM | 08:35:56 AM |
+| Apr 13 | AMD | buy | 81 | 246.25 | 03:00:43 AM | 08:30:59 AM |
+
+The Apr 22 batch therefore contains 17 visible buys totaling 335 shares and
+eight visible sells totaling 588 shares. These are broker order quantities,
+not matched trades or P/L. All 25 rows share the exact displayed submission
+time already bound through the detailed NVDA record to
+`2026-04-22T08:01:15Z` (03:01:15 CDT). Six Apr 22 rows still lack a visible
+fill timestamp because `IMG_2458.png` ends at the submitted-at column. Only the
+NVDA row has an immutable order ID and exact `created_at`; the other 24 Apr 22
+rows and all eight older rows remain unmatched to journal/execution IDs.
+
+This inventory strengthens the historical Clean-lineage classification without
+overstating it. The Apr 22 symbols, directions and quantities are consistent
+with the nine rapidly deployed Clean submit-capable revisions; all relevant
+Splendid deployments failed. It does not cryptographically exclude another
+consumer of the same PAPER key, establish current open-order/position state,
+or reconcile broker fills to the Clean or Splendid internal ledgers.
+
+Acceptance checklist status:
+
+| gate | status on 2026-11-14 |
+| --- | --- |
+| authoritative broker versus simulation source/date | explicit; Alpaca PAPER screenshots remain separate from both internal ledgers |
+| matched orders/fills/positions | 1/33 visible orders has immutable ID/created-at binding; 32 remain exceptions; current positions/open orders unavailable |
+| risk/accounting/ledger checks | current deployment identity observed; Clean's historical WARN/FAIL evidence remains unresolved and no state-mutating audit was called |
+| deployed SHA parity | accepted for observation: main, Clean and Splendid all `78d3613…` |
+| rollback/durable evidence | screenshot digest and GitHub checkpoints retained; Railway volume backup/restore proof still unavailable |
+| cost impact | unmeasured; no compute-stop proposal is allowed yet |
+
+There are 17 days to the 2026-12-01 hard review. The next executable step is
+the same narrowly defined blocker: obtain an authenticated read-only Alpaca
+Trading API/order-detail export for all 33 visible rows plus current positions,
+current open orders and a masked account/key-client fingerprint. Use each
+order's `created_at` to match exact Clean deployment windows and retain every
+unmatched row as an exception. Railway volume backup/restore and measured cost
+evidence remain required before any Clean compute-stop proposal. No pause,
+stop, cancellation, credential change, backup, restore, deployment,
+consolidation or current single-writer acceptance is claimed.
+
+## 2026-11-07 Issues #324/#325 — historical Tradier path bounded; no tracked current broker submitter
+
+Emergency stabilization remains the only objective. The focused action was to
+enumerate other tracked broker integrations and determine whether any current
+or historical Railway path could independently place orders. No service,
+credential, volume, runner, halt, strategy, ML, research, deployment or
+automation mutation was performed.
+
+The scan covered 547 locally available commit objects: 213 reachable from
+current refs and 334 retained unreachable objects. It found no tracked
+Robinhood or Interactive Brokers implementation. It did find a historical
+Tradier integration in 83 successive `App.py`/`app.py` snapshots from
+2026-04-09 17:24:45 through 2026-04-10 02:25:11 CDT. Every snapshot used the
+production endpoint `https://api.tradier.com/v1`; none used the Tradier sandbox.
+Each defined a `requests.post` option order using `buy_to_open`, a limit price,
+day duration and an OTOOCO-style stop/profit structure.
+
+That order function was not reachable from the deployed application in any of
+the 83 snapshots. Each contained exactly one `place_trade(` occurrence, which
+was the function definition itself. There was no scheduler. The `/webhook`
+route performed signal/ML checks and returned `ready` but never called
+`place_trade`; the Procfile ran only `python app.py`. Therefore the repository
+proves historical Tradier order-capable code and credential-variable consumption,
+but does not prove any Tradier order submission. Direct external import/use and
+retained Railway credentials cannot be excluded without authenticated
+configuration evidence.
+
+GitHub/Railway combined statuses independently show 82 of the 83 Tradier
+revisions had deployment status records. Fifty-four succeeded on Clean and 53
+succeeded on Splendid; the first successful revision was
+`0088321fac60bb24fdc355344783c5ddaef7ecbb` at 17:31:35 CDT, and the last was
+`3d818b57981c117a2999450a78bb45c54bf22053` at 02:25:11 CDT. The last deployed
+successfully to both services (Clean deployment
+`67a9b079-f5dc-4da3-aa9b-4976510d9f89`; Splendid deployment
+`b03c1484-b3fb-4e9b-b59a-37bf6c9088b9`). The next inspected revision,
+`482e1221c9ebf999c621f0b80fd3901f45982e36` at 02:53:50 CDT, removed the
+Tradier endpoint/order function and also deployed successfully to both services
+(Clean `f93e30fd-b051-4fb4-b065-f6696011290f`; Splendid
+`58af7dfb-7ead-4770-b7f6-0460c2049044`). This bounds the tracked Tradier code
+window to Apr 9-10 and excludes it as the source of Alpaca `access_key` fills.
+
+Current main still includes the `alpaca-trade-api` package dependency, but a
+focused source scan found no current provider import, Alpaca/Tradier endpoint,
+or broker submit/place/send/create-order call outside tests and repository
+safety scanners. The package alone is not execution authority. At 09:03:06-10
+CST, fresh read-only deployment-info from both runtimes remained on exact main
+`78d36138198eeec0895ecef998539467e4943edb`, with `places_orders=false`.
+Clean deployment `e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` had both been running since Nov 5; no
+new deployment or code divergence was observed.
+
+Authenticated private evidence remains unavailable in this run. The connected
+Alpaca tool exposes market data only, and the direct Alpaca PAPER dashboard
+opened at a login screen. Railway configuration also opened at a login screen.
+Because this automation is non-interactive, no credential request or login was
+initiated. No credential value, account number or secret was read or printed.
+This is a scoped access blocker, not evidence that no broker orders, positions,
+open orders or retained credentials exist.
+
+The owner boundary is now:
+
+- **historical tracked Alpaca PAPER submitter:** Clean's Apr 21 full-symbol
+  revision family, strongly consistent with the Apr 22 batch but still missing
+  order-by-order IDs/timezone;
+- **historical tracked Tradier code:** present Apr 9-10 across both Railway
+  projects, production endpoint but dead/uninvoked in all inspected snapshots;
+- **current tracked broker submitter:** none in exact current code;
+- **current internal simulation writer:** Splendid;
+- **untracked/external broker writer and current broker state:** still
+  unverified until private Alpaca and masked Railway configuration evidence is
+  available.
+
+Consolidation remains fail closed. Acceptance requires:
+
+1. Read-only Alpaca PAPER immutable order/client IDs and timezone for Apr 13-22,
+   plus dated current positions/open orders and a masked account fingerprint.
+2. Masked key/client usage binding for the Alpaca key and presence/absence only
+   of retained Tradier credential variables in Clean and Splendid.
+3. Broker-order/fill/position matching to Clean deployment attempts or explicit
+   exceptions, without combining broker and simulation P/L.
+4. Exact SHA/order-permission parity plus risk, accounting, canonical-ledger,
+   reporting and rollback checks at the consolidation decision boundary.
+5. Railway cost baseline and proof that Clean configuration and persistent
+   volume remain recoverable before proposing a compute stop or auto-deploy
+   disable.
+
+There are 24 days to the 2026-12-01 hard review. Concrete progress: the “other
+broker integration” question is no longer unknown for tracked repository
+history, and the Tradier path is bounded as historical and uninvoked. The exact
+remaining blocker is authenticated private account/configuration evidence. The
+next executable action is a read-only Alpaca order/state export or authenticated
+dashboard capture plus masked Railway variable-name/configuration capture. No
+pause, stop, credential change, consolidation, live-order claim or single-writer
+acceptance is claimed.
+
+## 2026-11-09 Issues #324/#325 — unchanged deployment identity; new internal rows bounded
+
+Emergency stabilization remains the only objective. This run performed only
+read-only GitHub and public-runtime checks. No service, credential, volume,
+runner, halt, strategy, ML, research, deployment or automation state was
+changed.
+
+At 09:04–09:05 CST, GitHub main, Clean and Splendid all remained on exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and had both been
+running since November 5. Both deployment-info responses continued to declare
+`places_orders=false`; the compact status responses were read-only and reported
+zero internal positions. These application declarations do not prove the
+current Alpaca PAPER open-order count, key-client inventory or absence of an
+external credential consumer.
+
+Clean remained flat at cash/equity `-26064.308324919723` / `-26064.31`, with
+the daily-loss halt and self-defense latch still active. Its 09:05:44 compact
+audit remained FAIL: 193 accounting coverage issues, 50 economic issues, 18
+canonical rows missing from state, projection parity false, and risk halted.
+The runner remained enabled/PASS but entry-blocked by the retained safety
+controls. No halt was cleared.
+
+Splendid remained a separate internal simulation and was flat at cash/equity
+`13124.874992017432` / `13124.87`. Its canonical ledger advanced since the
+November 7 checkpoint from 188 total / 100 current-epoch rows to 192 total /
+104 current-epoch rows. The newly visible bounded lifecycle pairs were the
+internal WULF short entry `3c5fe83e985e4b97920881d2457afd7d` and exit
+`13104cd436b2434cbef3bda19d01d99c`, and the internal WDC short entry
+`17e8431b69ac4bc3a31edcb53f066e50` and exit
+`8821035526c94b65a1fa7e9bfc3f539b`. They are canonical internal simulation
+executions, not Alpaca broker order IDs. Splendid's 09:05:50 compact audit
+passed with exact state-projection parity, zero accounting coverage/economic
+issues, chain-valid authoritative ledger, clean risk/runner/market data and no
+open internal position.
+
+The explicit owner boundary is unchanged:
+
+- historical tracked Alpaca PAPER submitter: Clean's April 21 full-symbol
+  revision family, strongly consistent with the April 22 batch but not joined
+  order-by-order;
+- current tracked broker submitter: none in exact current source;
+- current internal simulation writer: Splendid;
+- current broker state and untracked/external credential consumers: unverified.
+
+Consolidation remains fail closed. Before any Clean compute-stop proposal:
+
+1. Capture source-dated Alpaca PAPER immutable order/client IDs, timestamp
+   timezone, masked account fingerprint, current positions and open orders.
+2. Bind masked key/client usage to Clean or retain explicit unmatched/external
+   exceptions; record only variable names/presence, never secrets.
+3. Match broker orders, fills and positions to Clean deployment attempts or
+   explicit exceptions without mixing broker and simulation P/L.
+4. Recheck exact SHA/order permissions, risk, accounting, canonical-ledger,
+   reporting and rollback evidence at the decision boundary.
+5. Obtain authenticated Railway usage/billing evidence for a monthly cost
+   baseline and prove Clean configuration plus persistent-volume retention and
+   restore before proposing compute stop or duplicate auto-deploy disable.
+
+There are 22 days to the 2026-12-01 hard review. Concrete progress is a bounded
+fresh-state checkpoint: no deployment or declared order-authority change was
+observed, while four new Splendid internal ledger rows were identified and kept
+separate from broker evidence. Alpaca order-by-order ownership, current broker
+positions/open orders, masked key-client binding, Railway credential presence,
+broker/internal reconciliation, cost reduction and single-writer acceptance
+remain open. The exact blocker is authenticated private Alpaca and Railway
+account/configuration/usage evidence. The next executable step remains a
+read-only Alpaca order/state export plus masked Railway variable-name and
+usage/cost capture. If an unintentional submitter is identified, capture pre-
+state and pause only that verified writer through its documented control, then
+confirm no new broker orders. No pause, stop, credential change, consolidation
+or single-writer acceptance is claimed.
+
+## 2026-11-10 Issues #324/#325 — Clean volume dependency and rollback boundary mapped
+
+Emergency stabilization remains the only objective. This run advanced the
+evidence-retention/rollback gate required before any Clean compute-stop
+proposal. It performed source inspection plus read-only GitHub and
+`/paper/deployment-info` checks only. No service, credential, volume, backup,
+runner, halt, strategy, ML, research, deployment or automation state was
+changed.
+
+At 09:03 CST, GitHub main, Clean and Splendid still matched exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both continued to
+declare `places_orders=false`. Only deployment-info was called. This is
+deliberate: exact current source wraps many `/paper` status, journal, report and
+risk views with a post-response `trade_journal.mirror_state(...)` hook, so a
+nominally informational view can write journal/status files. Runtime reads must
+not be described as observational unless the selected endpoint avoids that
+wrapper or its write behavior is explicitly accounted for.
+
+Exact current source resolves its persistent root in this order:
+`STATE_DIR`, then `PERSISTENT_STATE_DIR`, then
+`RAILWAY_VOLUME_MOUNT_PATH`. The repository does not declare the actual Clean
+volume identity, mount path, capacity or backup schedule. Those remain private
+Railway configuration evidence. Within the resolved root, the consolidation
+dependency map is:
+
+- **active account/runtime state:** configured state basename (normally
+  `state.json`), including cash/equity, positions, trades/history, day peak,
+  risk halt and runner telemetry;
+- **immutable execution source:** `canonical_execution_ledger.jsonl`;
+- **independent journal evidence:** `trade_journal.json` and
+  `trade_journal_backup.json`, plus journal/hook status files;
+- **state recovery evidence:** `state.json.bak`,
+  `state_backup_latest.json`, `state_backup_largest.json`,
+  `state_backup_prewrite.json`, timestamped `state_pre_restore_*.json`,
+  `state_recovery_status.json` and `state_io_status.json`;
+- **bounded snapshots:** `state_snapshots/` and its `manifest.json`;
+- **forensic/cutover evidence:** `forensic_archives/` plus clean/successor/
+  reconciliation marker JSON files, including the Issue #222 verified-flat
+  successor marker;
+- **operational evidence:** `runtime_controls.json`, `runtime_errors.json` and
+  `module_load_trace.json`;
+- **ephemeral coordination:** `.state_io.lock`,
+  `.governed_v5_paper_execution.lock` and temporary write files. These are not
+  substitutes for the durable evidence above and must not be treated as proof
+  of a completed transaction or blindly promoted as recovery state.
+
+The restart boundary is material. `wsgi.py` calls
+`state_guard.preflight_recover()` before importing `app.py`; the guard also
+runs on module import. With `STATE_RECOVERY_ENABLED` defaulting true, startup
+may copy `state_backup_largest.json` over `state.json` and
+`state_backup_latest.json` when the current state is materially smaller and the
+backup has more trades/history or newer runner telemetry. It writes
+`state_recovery_status.json` and can create a timestamped pre-restore copy.
+Therefore a restart is not observational, and merely retaining the volume does
+not prove byte-for-byte rollback.
+
+Provider documentation adds a safe, testable rollback primitive. Railway
+volume backups cover arbitrary files in a mounted volume. A restore creates a
+new volume mounted at the same location, retains the prior volume unmounted,
+and requires a deployment to apply the staged restore. Manual backups are
+limited to 50% of volume capacity. Restore is therefore a reviewed deployment
+operation, not a read-only check, and was not attempted. Sources:
+https://docs.railway.com/volumes/backups and
+https://docs.railway.com/volumes/reference.
+
+The pre-stop evidence/rollback acceptance checklist is now concrete:
+
+1. Authenticated Railway capture of Clean project/environment/service,
+   persistent volume ID/name, mount path, capacity, attachment, backup schedule
+   and current backup IDs/timestamps; record configuration variable names and
+   presence only, never values.
+2. Create and verify a provider-native manual volume backup without restoring
+   it. Record backup ID/time and incremental size. Also capture a read-only file
+   manifest for the durable classes above with byte sizes and SHA-256 digests;
+   exclude secret values and classify transient lock/tmp files separately.
+3. Confirm the backup fits Railway's manual-backup capacity limit. Do not wipe,
+   detach, restore or redeploy. A future restore test must use the staged-new-
+   volume workflow, preserve the old volume unmounted, and pass an exact-digest
+   comparison before any production attachment change.
+4. Record the exact deployed SHA, startup/recovery variable names, order
+   permissions, auto-deploy source/setting and a rollback target before a stop.
+   Because startup may restore state, post-rollback acceptance must recheck the
+   state/ledger/journal digests and recovery-status decision before trusting
+   account output.
+5. Capture Clean service-level CPU, RAM, egress, volume and backup cost for a
+   defined billing window from authenticated Railway usage evidence. Railway's
+   official `railway usage` service breakdown or project Usage page is the
+   required source; public list pricing alone is not a measured saving. Source:
+   https://docs.railway.com/cli/usage.
+6. Only after Alpaca order ownership/current open-order state and the preceding
+   evidence gates pass may an operator-reviewed proposal compare the measured
+   cost of continued Clean compute with retaining its volume/backups and
+   disabling duplicate auto-deploy. No stop is authorized by this map.
+
+There are 21 days to the 2026-12-01 hard review. Concrete progress: the Clean
+rollback dependency set, startup mutation hazard, safe provider backup
+primitive and measured-cost source are now explicit. Still blocked are the
+authenticated Clean volume/configuration/usage capture and private Alpaca
+order/key evidence. The next executable step is an authenticated read-only
+Railway capture of the named fields plus an operator-approved manual volume
+backup; backup creation is a future external action and is not claimed here.
+Alpaca order-by-order ownership, current broker positions/open orders,
+broker/internal reconciliation, cost reduction and single-writer acceptance
+remain open. No pause, stop, backup, restore, credential change, deployment,
+consolidation or acceptance is claimed.
+
+## 2026-11-11 Issues #324/#325 — containment controls resolved; `AUTO_TRADING` is not a broker pause
+
+Emergency stabilization remains the only objective. This run resolved one
+control ambiguity needed for a safe single-writer plan: whether Clean's
+`AUTO_TRADING` variable can contain the proven Alpaca PAPER writer. It cannot.
+The work was exact-source inspection plus read-only GitHub and
+`/paper/deployment-info` checks only. No service, runner, halt, variable,
+credential, order, volume, deployment, strategy, ML, research or automation
+state was changed.
+
+At 08:59 CST, Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` both remained on exact main SHA
+`78d36138198eeec0895ecef998539467e4943edb`; both declared
+`places_orders=false`. Clean identified project `dazzling-dedication`,
+environment `Clean`, service `Trading-bot`; Splendid identified project
+`splendid-creativity`, environment `production`, service `web`. Only
+deployment-info was called, avoiding the current post-response journal-mirror
+write wrapper on many nominal status routes.
+
+All nine previously identified April 21 Clean-only submit-capable revisions
+were rechecked commit-by-commit. Each hard-codes the Alpaca PAPER endpoint,
+reads `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY`, calls
+`api.submit_order(...)`, and starts an import-time daemon scheduler whose first
+action is `run_bot()` before sleeping. None reads `AUTO_TRADING`,
+`AUTO_RUN_ENABLED` or another enable/disable gate. Therefore changing
+`AUTO_TRADING=false` would not have paused that writer family.
+
+Exact current source contains no `APCA_API_KEY_ID`,
+`APCA_API_SECRET_KEY`, `AUTO_TRADING`, Alpaca PAPER URL or tracked
+`submit_order(...)` call; only the unused `alpaca-trade-api` dependency remains.
+The current internal scheduler uses `AUTO_RUN_ENABLED` (and worker registration
+accepts `AUTO_RUN_REQUESTED` falling back to it) to control internal simulation
+cycles. Thus `AUTO_RUN_ENABLED=false` would affect the current internal runner,
+not prove brokerage containment. It would not stop a historical deployment or
+an external consumer of the paper credentials.
+
+The resulting containment map is:
+
+| writer class | proven execution path | effective control | controls that do not prove containment |
+| --- | --- | --- | --- |
+| April 21 Clean broker writer | hard-coded Alpaca PAPER endpoint, API-key variables, import-time scheduler, `submit_order` | stop the exact verified service/revision, or revoke/rotate only its verified PAPER key after dependency and rollback proof | `AUTO_TRADING`; `AUTO_RUN_ENABLED` |
+| current Clean/Splendid main | internal `run_cycle`; no tracked broker submitter; deployment authority says `places_orders=false` | `AUTO_RUN_ENABLED` controls only the internal simulation runner | `AUTO_TRADING`; changing the internal runner does not contain an external broker client |
+| external or untracked key consumer | not yet identified | broker-level PAPER key containment after masked key/client inventory and dependency proof | every application flag until the consumer is bound |
+
+If a fresh unintentional Alpaca PAPER order appears, the operator-controlled
+pause protocol is now explicit:
+
+1. Capture the broker order ID and client-order ID, submitted/filled timestamps
+   with timezone, status, symbol, side, quantity, masked account fingerprint,
+   current open orders and key/client fingerprint. Do not expose secrets.
+2. Bind the order to an exact service, revision and key client, or retain it as
+   an unmatched external exception. Capture that service's deployment SHA,
+   relevant variable names/presence, startup behavior and dependency set.
+3. Before a service action, capture the persistent-volume identity, verified
+   provider backup and durable-file manifest/digests described in the 2026-11-10
+   checkpoint. A restart or rollback is not observational because preflight
+   recovery may replace state files.
+4. If service-bound, pause only the exact writer using its real scheduler or
+   service control. If external/unmatched, revoke or rotate only the implicated
+   PAPER key after dependency and rollback review. Neither action was taken.
+5. Open-order cancellation changes broker state and is a separate explicit
+   operator action; do not infer cancellation from pausing a writer and do not
+   perform it automatically.
+6. Verify no new orders over a defined observation window, recheck positions
+   and open orders, and prove that no live endpoint/key was involved before
+   declaring containment.
+
+There are 20 days to the 2026-12-01 hard review. Concrete progress: the known
+writer classes now have explicit effective and ineffective controls, removing
+`AUTO_TRADING` as a false pause mechanism. The exact blocker remains
+authenticated private Alpaca order/key-client evidence and authenticated
+Railway configuration, volume/backup and usage evidence. The next executable
+step is the read-only Alpaca order/state export plus masked key-client binding;
+if it shows fresh unintended activity, execute the operator-controlled protocol
+above against only the verified writer. Broker order ownership, current broker
+positions/open orders, broker/internal reconciliation, measured cost reduction
+and single-writer acceptance remain open. No pause, stop, cancellation,
+credential change, backup, restore, deployment, consolidation or acceptance is
+claimed.
+
+## 2026-11-12 Issues #324/#325 — one Alpaca PAPER order independently bound to Clean
+
+Emergency stabilization remains the only objective. This run reconciled the
+newest user-supplied Alpaca/Railway screenshots with immutable GitHub commit
+statuses and the exact historical source. It establishes historical broker
+ownership for one specific order. It does not establish current key ownership
+or current broker inactivity. No service, runner, halt, variable, credential,
+order, volume, deployment, strategy, ML, research or automation state was
+changed.
+
+At 09:01 CST, GitHub main, Clean and Splendid still matched exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both declared
+`places_orders=false`. Only `/paper/deployment-info` was called.
+
+The user-supplied Alpaca PAPER order detail in `IMG_2416.png`, observed on
+2026-10-28 at approximately 14:59 CDT, records:
+
+- order ID `fa0e7da5-2d5b-49ac-bfb7-504d71bb593c`;
+- NVDA market sell, quantity 78, time-in-force `day`, status `filled`;
+- created `2026-04-21T21:55:50.135835Z`;
+- submitted `2026-04-22T08:01:15.628239Z`.
+
+GitHub commit `704a34e478a9f9663c3ebfb67545de45d24d7070` was authored at
+`2026-04-21T21:55:13Z`. Its immutable combined status records a successful
+Clean deployment (`dazzling-dedication - Trading-bot`, deployment
+`d2dcbddb-a145-4467-9800-ac8b005e6c7f`) at `21:55:44Z`, followed 6.135835
+seconds later by the Alpaca order creation. The same commit's Splendid
+deployment failed at `21:56:01Z`, after the order already existed. Exact source
+at that commit uses the Alpaca PAPER endpoint and credential variables, calls
+`api.submit_order`, and starts an ungated import-time scheduler whose first
+action is `run_bot()`. It does not retain the returned broker order object or
+set a client-order ID, so no repository journal/execution identifier exists for
+an exact ID match.
+
+The eight subsequent April 21 submit-capable revisions tell the same deployment
+story: every one has a successful Clean status and failed Splendid status. This
+is independent evidence that Clean was the only successfully deployed runtime
+in that submit-capable lineage. Combined with the six-second timestamp binding,
+the NVDA order is attributable to the Clean deployment with high confidence;
+Splendid did not place that order. This narrows, but does not yet prove, the
+ownership of every April order.
+
+Additional screenshot evidence is scoped by observation date:
+
+- `IMG_2393.png`, `IMG_2395.png`, `IMG_2397.png` and `IMG_2421.png` show Clean
+  connected to repo `main` with auto-deploy, persistent `STATE_DIR`, presence
+  (not values) of the Alpaca base URL and credential variables, and the PAPER
+  API endpoint. No secret or account number was read or recorded.
+- `IMG_2399.png`/`IMG_2400.png` show the separate Alpaca PAPER account context
+  and positions on 2026-10-27; they remain non-comparable to Splendid's internal
+  simulation ledger.
+- `IMG_2415.png` shows zero open orders under the Alpaca PAPER `Open` filter at
+  approximately 14:57 CDT on 2026-10-28. This is dated evidence, not proof of
+  the current 2026-11-12 open-order state.
+- The user identified the NVDA order as the most recent and reported no trades
+  after April 22. That report is retained as user-verified evidence, but an
+  authenticated current Trading API order export is still required for
+  independent completeness.
+
+The broker-to-runtime ownership map is now:
+
+| context | writer ownership | evidence status |
+| --- | --- | --- |
+| Alpaca PAPER order `fa0e7da5-…` | Clean deployment `d2dcbddb-…` at commit `704a34e…` | high-confidence independent timestamp/deployment/source binding |
+| other April Alpaca PAPER orders | likely Clean submit-capable lineage | not yet order-by-order matched; only symbols/actions visible in screenshots |
+| Splendid April deployment lineage | did not own the bound NVDA order | failed deployment status on all nine submit-capable revisions |
+| current Clean/Splendid main | no tracked broker submitter; both declare `places_orders=false` | current source/deployment evidence, but not a broker account activity export |
+| current Alpaca PAPER key client | unverified | private account/order/key-client evidence unavailable |
+
+The available Alpaca integration exposes market data only; it cannot read the
+private PAPER account, orders, positions, open orders or API-key client identity.
+Therefore the remaining broker gap is specifically private Trading API access,
+not a general Alpaca/market-data outage.
+
+Acceptance status: the authoritative broker versus simulation boundary is now
+explicit, one broker order is matched to Clean, deployed SHA parity is current,
+and rollback/cost gates remain defined. Still open are the complete broker order
+and fill export, order-by-order matching, a current positions/open-orders
+snapshot, masked key-client binding, Clean risk/accounting/ledger reconciliation,
+provider backup/rollback proof and measured Railway cost impact. Clean must not
+be stopped merely from this historical attribution.
+
+There are 19 days to the 2026-12-01 hard review. The next executable step is an
+authenticated read-only Alpaca Trading API export covering orders since
+2026-04-01, current positions, current open orders and a masked account/key
+fingerprint. Match it against the successful Clean deployment windows and
+retain all unmatched orders as explicit exceptions. If that export confirms no
+orders after April 22 and no open orders, current broker inactivity can be
+accepted separately from the historical Clean ownership finding. No pause,
+stop, cancellation, credential change, backup, restore, deployment,
+consolidation or single-writer acceptance is claimed.
+
+## 2026-11-13 Issues #324/#325 — Apr 22 queued-order timing reconciled to Clean lineage
+
+Emergency stabilization remains the only objective. This run reconciled the
+exact NVDA order timestamps from `IMG_2416.png` with the previously preserved
+Apr 22 order-table evidence in `IMG_2455.png` through `IMG_2462.png`. It
+resolves the batch's timezone and the distinction between order creation and
+later broker submission. No service, runner, halt, variable, credential,
+order, volume, deployment, strategy, ML, research or automation state was
+changed.
+
+At 09:05 CST, GitHub main, Clean and Splendid still matched exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both declared
+`places_orders=false`. Only `/paper/deployment-info` was called.
+
+The Apr 22 table shows at least 24 distinct filled `access_key` orders with the
+same displayed submitted time, `Apr 22, 2026, 03:01:15 AM`. The detailed NVDA
+row is one of that batch and supplies the missing absolute timestamps:
+
+- created `2026-04-21T21:55:50.135835Z`;
+- submitted `2026-04-22T08:01:15.628239Z`;
+- dashboard display `Apr 22, 2026, 03:01:15 AM`.
+
+The exact UTC-to-dashboard offset is five hours, so the table was displaying
+Central Daylight Time for this order. More importantly, the order existed for
+10 hours, 5 minutes and 25.492404 seconds before Alpaca marked it submitted.
+The shared 03:01:15 time is therefore the broker's later release/submission
+boundary for queued orders, not the time the Clean process created them.
+
+This corrects a material ambiguity in the 2026-11-05 checkpoint. The fact that
+the table's submitted time is after Clean's successful submit-path removal at
+`2026-04-22T02:04:17Z` and Alpaca-client removal at `02:10:20Z` does not exclude
+Clean as owner. The proven NVDA order was created 4 hours, 8 minutes and 26.864165
+seconds before the submit-path removal, remained queued, and was submitted
+5 hours, 56 minutes and 58.628239 seconds after the removal. Runtime attribution
+must therefore use `created_at`/accepted-at evidence where available, not the
+later exchange-release timestamp alone.
+
+The batch's source pattern now has a concrete tracked mechanism:
+
+1. Clean successfully deployed commit
+   `704a34e478a9f9663c3ebfb67545de45d24d7070` at `21:55:44Z`; Splendid failed
+   the same commit.
+2. Six seconds later Clean created the NVDA sell-78 order. The exact source
+   covers the batch symbols, supports buys and sells, calls `run_bot()` on
+   import and repeats every 300 seconds.
+3. Eight additional expanded-universe submit-capable revisions subsequently
+   succeeded on Clean and failed on Splendid through `23:13:40Z`. Every fresh
+   deployment immediately started another scheduler.
+4. None of the nine revisions checked the broker market clock or open orders,
+   supplied a client-order ID, deduplicated pending orders, or persisted the
+   returned broker order. Their five-position limit was per process cycle, not
+   across redeploys; sell paths added further orders.
+5. The queued batch was released by Alpaca at the common `08:01:15Z` boundary,
+   after the application submit path had already been removed.
+
+The visible batch includes NVDA sell 78, AVGO sell 1, ARM buy 85, PANW buys
+12/100/1, CRWD buys 1/4, MSFT buys 5/1, AMD sell 154, NFLX sells, META sell 25,
+INTC sell 327 and SNOW buy 100. All are covered by the expanded Clean revision
+family's universe and direction paths. The exact final revision
+`c24fd2b482257fb60dbede38fa77d833c6d4da31` still cannot explain the complete
+batch by itself; the rapid Clean deployment family can.
+
+`IMG_2412.png` is only a clipped description-only activity extract. It shows
+17 visible fill/activity descriptions but no timestamps, IDs, prices or source.
+Its visible NVDA sells total 67 shares rather than the bound 78-share order,
+and its visible buys are far smaller than the later position quantities. It is
+therefore incomplete and cannot be used as closed-trade coverage or an exact
+lifecycle reconstruction.
+
+The corrected ownership classification is:
+
+| scope | classification | limitation |
+| --- | --- | --- |
+| NVDA order `fa0e7da5-…` | independently bound to Clean deployment `d2dcbddb-…` | no client-order ID or durable local execution row |
+| Apr 22 queued `access_key` batch | high-confidence Clean submit-capable lineage | only NVDA has an immutable order ID/created time; an external user of the same key is not cryptographically excluded |
+| Splendid Apr 22 ownership | excluded for the proven NVDA order and unsupported for the batch | all nine relevant Splendid deployments failed |
+| current broker writer | unverified; no tracked current submitter | private current orders/open orders and key-client usage remain unavailable |
+
+This establishes a provisional historical owner and removes the post-removal
+submission-time objection. It does not establish current inactivity or make the
+broker/internal ledgers comparable. Formal batch acceptance still requires the
+immutable order details or Trading API export for every row, especially each
+`created_at`, plus masked key-client evidence. Missing rows remain exceptions;
+no fill price or P/L is inferred.
+
+There are 18 days to the 2026-12-01 hard review. The next executable step is
+still an authenticated read-only Alpaca Trading API/order-detail capture for
+the remaining Apr 22 rows and current positions/open orders. Match each
+`created_at` to the exact Clean deployment window; if the remaining orders were
+created inside those windows and no conflicting key-client evidence exists,
+accept Clean as the historical batch owner while separately proving current
+broker inactivity. Railway volume backup/rollback and measured cost evidence
+remain required before any compute-stop proposal. No pause, stop, cancellation,
+credential change, backup, restore, deployment, consolidation or current
+single-writer acceptance is claimed.
+
+## 2026-11-14 latest resume pointer
+
+The detailed 2026-11-14 Issues #324/#325 checkpoint above is the latest
+authoritative section. It normalizes 33 unique visible Alpaca PAPER filled
+market orders from `IMG_2455.png` through `IMG_2462.png`, including 25 Apr 22
+queued-batch rows. One of 33 rows has immutable order-ID/`created_at` binding;
+32 remain explicit lifecycle exceptions. Main, Clean and Splendid were still
+at `78d36138198eeec0895ecef998539467e4943edb`; both current runtimes declared
+`places_orders=false`. With 17 days remaining to the 2026-12-01 review, the
+next executable step is the authenticated read-only Trading API/order-detail,
+positions, open-orders and masked account/key-client export described in that
+checkpoint. No consolidation or current single-writer acceptance is claimed.
+
+## 2026-11-16 Issues #324/#325 — Apr 13/21 order windows separated by deployment ownership
+
+Emergency stabilization remains the only objective. This run tested the eight
+older visible Alpaca PAPER rows against the exact source and Railway status of
+the revisions active near their displayed submission times. It corrects the
+previous broad treatment of the Apr 13/21 rows as one Clean-candidate group.
+No service, runner, halt, variable, credential, order, volume, deployment,
+strategy, ML, research or automation state was changed.
+
+At 10:03 CST, GitHub main, Clean and Splendid still matched exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both declared
+`places_orders=false`. Only each runtime's read-only
+`/paper/deployment-info` endpoint was called.
+
+### Apr 13 morning rows
+
+Commit `495d9e70f9161f9c58205f2f13d5a4978908398b`, authored on Apr 12
+at 17:14:17 CDT, is the last repository revision before the Apr 13 broker
+rows. GitHub status records Clean deployment
+`fc563853-4903-4d51-8830-651beeb65bea` as successful and Splendid deployment
+`45ff9133-1c0f-4fad-a7ab-e75520d228ce` as failed.
+
+The exact source uses Alpaca PAPER mode, reads `AUTO_TRADING` dynamically,
+starts a daemon five-minute loop on import, checks Alpaca's market clock, and
+can submit GTC market buys for `NVDA`, `AMD` and `META` with a three-position
+cap. It does not inspect open orders, provide a client-order ID or persist the
+returned broker order. The three orders submitted at 08:30:47 CDT — NVDA buy
+78, META buy 25 and AMD buy 73 — exactly match that source's universe,
+direction, open-boundary timing and three-position cap. This is high-confidence
+Clean-lineage attribution, but remains corroboration rather than an immutable
+order join.
+
+The separate AMD buy 81 submitted at 03:00:43 CDT does **not** fit that
+revision's broker-clock gate. Its later 08:30:59 fill does not repair the
+creation-time mismatch. Without immutable `created_at`, client/key evidence or
+an earlier still-running process record, this row remains runtime-unassigned.
+
+### Apr 21 rows
+
+The two 09:07 CDT orders — INTC buy 9 and AVGO buy 1 — fall under commit
+`12e97a97c53228f93ba1af7d66180c12fe5f8289`, authored the prior evening.
+Its source has the matching watchlist and day-order submit path, but no
+background scheduler; submission requires an external call to its `/run`
+route. GitHub status records **both** Clean deployment
+`8d0163fc-a793-4d7d-9e05-83db81d4db08` and Splendid deployment
+`e980f9c6-0307-4e96-b420-4dd993dfbd60` as successful. The invocation source
+and credential presence at that historical moment are not retained, so these
+orders cannot be assigned to either runtime.
+
+The INTC sell 9 at 13:21:58 CDT and INTC buy 327 at 13:22:09 CDT occurred 41
+and 52 seconds after commit
+`8203d8a8817db38f634d6431b8bb8e574e1998d1` was authored at 13:21:17 CDT.
+That revision starts a background bot immediately, uses a five-minute loop,
+sells qualifying positions before refreshing and buying one new watchlist
+symbol, and includes INTC. The sell-then-buy sequence and timing are therefore
+a strong source-level match. But GitHub status again records both Clean
+deployment `c3d78928-040d-499f-b58e-a6327289b5dd` and Splendid deployment
+`c9dd1a3b-f5e9-464c-9301-425b526ebd06` as successful. The connector does not
+expose their settle timestamps, and historical masked-key presence/client use
+is unavailable. Neither service can be selected as owner without fabricating
+evidence.
+
+The 33-row visible inventory is now classified as:
+
+| scope | row count | attribution |
+| --- | ---: | --- |
+| Apr 22 NVDA sell 78 | 1 | independently bound to Clean deployment `d2dcbddb-…` |
+| remaining Apr 22 queued batch | 24 | high-confidence Clean submit-capable lineage; no immutable row join |
+| Apr 13 08:30:47 buys | 3 | high-confidence Clean lineage from exact successful-only deployment/source match |
+| Apr 13 03:00:43 AMD buy | 1 | runtime-unassigned; contradicts candidate revision's market-clock gate |
+| Apr 21 09:07 and 13:21–13:22 rows | 4 | runtime-unassigned; candidate revisions succeeded on both Clean and Splendid |
+
+Thus 1/33 visible orders has an immutable ID/`created_at` Clean binding,
+27/33 additional rows have high-confidence Clean-lineage corroboration, and
+5/33 rows remain runtime-unassigned. All 32 rows without immutable order IDs
+remain lifecycle exceptions regardless of lineage confidence.
+
+Acceptance checklist status remains fail closed:
+
+| gate | status on 2026-11-16 |
+| --- | --- |
+| authoritative broker versus simulation source/date | explicit; dashboard orders remain separate from both internal ledgers |
+| matched orders/fills/positions | 1 exact join; 27 lineage candidates; 5 runtime-unassigned; current broker positions/open orders unavailable |
+| risk/accounting/ledger | current deployments declare no order authority; historical Clean WARN/FAIL evidence remains unresolved |
+| deployed SHA parity | accepted for observation: main, Clean and Splendid all `78d3613…` |
+| rollback/durable evidence | GitHub status/deployment IDs and screenshot evidence retained; Railway volume backup/restore proof unavailable |
+| cost impact | unmeasured; no compute-stop proposal is allowed |
+
+There are 15 days to the 2026-12-01 hard review. The next executable step is
+the authenticated read-only Alpaca order-detail export and masked key/client
+inventory, with special focus on the five runtime-unassigned rows. For the Apr
+21 rows, obtain immutable `created_at` plus historical key/client identity and
+exact Railway deployment settle time; symbol/time matching alone cannot break
+the Clean/Splendid tie. Current positions/open orders, Railway volume
+backup/restore and measured cost evidence remain required before any Clean
+compute-stop proposal. No pause, stop, cancellation, credential change,
+backup, restore, deployment, consolidation or current single-writer acceptance
+is claimed.
+
+
+## 2026-11-17 Issues #324/#325 — Apr 21 runtime tie reaches scoped access boundary
+
+Emergency stabilization remains the only objective. This run attempted to break
+the remaining Apr 21 Clean/Splendid ownership tie using exact historical
+Railway deployment timing and historical credential/config dependency. It
+establishes why the available successful-deployment statuses cannot assign the
+four rows to one runtime and records the exact operator evidence needed next.
+No service, runner, halt, variable, credential, order, volume, deployment,
+strategy, ML, research or automation state was changed.
+
+At approximately 09:05 CST, GitHub main, Clean and Splendid still matched exact
+SHA `78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both declared
+`places_orders=false`. Only each runtime's read-only
+`/paper/deployment-info` endpoint was called.
+
+The relevant immutable GitHub statuses remain:
+
+- Apr 21 09:07 CDT candidate revision `12e97a97c53228f93ba1af7d66180c12fe5f8289`:
+  Clean deployment `8d0163fc-a793-4d7d-9e05-83db81d4db08` and Splendid
+  deployment `e980f9c6-0307-4e96-b420-4dd993dfbd60`, both successful.
+- Apr 21 13:21-13:22 CDT candidate revision
+  `8203d8a8817db38f634d6431b8bb8e574e1998d1`: Clean deployment
+  `c3d78928-040d-499f-b58e-a6327289b5dd` and Splendid deployment
+  `c9dd1a3b-f5e9-464c-9301-425b526ebd06`, both successful.
+
+The GitHub connector exposes the deployment identifiers and final success
+state but not exact deployment settle times or historical Railway logs. Direct
+read-only navigation to each exact Railway deployment URL returned the public
+unauthenticated `404 / Looks like you are lost` page. No login or credential
+access was attempted. Exact settle times, logs and historical variable-name
+presence are therefore unavailable through the presently authorized surfaces.
+
+A successful status is not proof of a usable Alpaca client. At
+`8203d8a...`, Alpaca initialization is conditional and the application can
+continue running when the package or credential variables are unavailable.
+Consequently both services could report successful deployment while only one
+(or neither) had usable PAPER credentials. Source/timing fit remains strong for
+the INTC sell-9 then buy-327 sequence, but selecting Clean or Splendid from
+success status alone would fabricate evidence. The four Apr 21 rows remain
+runtime-unassigned; the broader 1 exact / 27 high-confidence lineage / 5
+runtime-unassigned classification is unchanged.
+
+The exact missing evidence is now bounded:
+
+1. For both Apr 21 deployments, export settle timestamps and retained logs
+   covering 13:21:17-13:22:09 CDT. Search specifically for `API initialized`,
+   `Bot loop started`, `SOLD INTC` and `BOUGHT INTC`.
+2. Export only the historical presence/absence of `APCA_API_KEY_ID`,
+   `APCA_API_SECRET_KEY` and `APCA_API_BASE_URL` for each deployment;
+   never export values.
+3. Export immutable Alpaca PAPER order details for the Apr 21 INTC/AVGO rows,
+   including order ID, `created_at`, `submitted_at`, client-order ID if any,
+   and a masked key/client identity. Bind those records to the two service
+   windows.
+4. For the 09:07 pair, also export Railway access logs showing which service,
+   if either, received the required external `/run` request. Source inspection
+   proves that revision had no scheduler, so deployment success cannot explain
+   invocation.
+
+If unintended PAPER activity cannot be excluded, the safe operator-controlled
+pause procedure is: first export current Alpaca positions, open orders, recent
+immutable order IDs/timestamps and masked active-key/client usage; then export
+Railway variable names, relevant logs and retained-volume/backup evidence.
+Bind the active client to an exact service before acting. Do not treat
+`AUTO_TRADING` as a proven pause for the Apr 21 background revision because
+that source did not enforce it. Only after dependency and rollback verification
+should an operator pause the exact verified submitter or rotate only the
+implicated PAPER key, then verify zero new broker orders while preserving all
+volumes and exports. No pause was performed or claimed.
+
+Acceptance remains fail closed. Broker/internal reconciliation, current
+positions/open orders, historical masked key ownership, Railway volume
+backup/restore and measured cost evidence remain open. Clean compute must not
+be stopped and duplicate auto-deploy must not be disabled until those gates
+pass. There are 14 days to the 2026-12-01 hard review. The next executable step
+is the scoped authenticated Railway/Alpaca capture above; absent that access,
+the Apr 21 runtime tie is an irreducible evidence exception rather than a
+basis for consolidation.
+
+
+## 2026-11-18 Issues #324/#325 — Clean volume, credential and cost boundary captured
+
+Emergency stabilization remains the only objective. This run reconciled the ten
+new Railway screenshots uploaded on 2026-11-17 at approximately 20:38-20:45
+CST with fresh read-only deployment identities. It closes the Clean
+volume-attachment and project-cost observation gaps, and exposes a specific
+auto-deploy risk. It does not prove current broker activity or complete the
+backup/restore gate. No service, runner, halt, variable, credential, order,
+volume, deployment, strategy, ML, research or automation state was changed.
+
+At 08:56 CST on 2026-11-18, GitHub main, Clean and Splendid still matched exact
+SHA `78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged, had both been running
+since 2026-11-05, and both declared `places_orders=false`. Only each runtime's
+read-only `/paper/deployment-info` endpoint was called.
+
+The screenshots establish these dated Clean configuration facts without
+revealing any secret value:
+
+- Clean has 11 service variables. A PAPER Alpaca endpoint variable is visible,
+  two APCA credential variables are present but masked, `AUTO_TRADING=true`,
+  and `STATE_DIR=/data`.
+- The Clean service is connected to repository
+  `sterlingfancher-cmyk/Trading-bot`, branch `main`; automatic deploys on
+  GitHub push are enabled and `Wait for CI` is disabled.
+- Clean's public domain routes to port 8080. Static outbound IP is disabled.
+- A persistent volume named `trading-bot-volume` is attached to the Clean
+  `Trading-bot` service at mount path `/data`, matching `STATE_DIR`.
+  The configured maximum is 5.00 GB and the volume region is US West
+  (California, USA).
+- The service was online, and the dated deployment log showed repeated
+  `yfinance`/Pandas deprecation warnings on Nov 17. Those warnings prove a
+  running market-data workload, not broker-order submission.
+- The Railway usage view showed current project costs of $15.91 for
+  `splendid-creativity` and $13.94 for `dazzling-dedication`, a combined
+  observed baseline of $29.85. The expanded Splendid graph showed roughly 3 GB
+  of volume usage. The screenshot did not expose Clean's actual stored-byte
+  usage, billing-period boundaries or a cost forecast.
+
+This materially changes the dependency map. Clean is a credential-bearing
+PAPER environment with durable state and an automatic main-branch deployment
+path, while the currently deployed code has no tracked broker submitter.
+Therefore `AUTO_TRADING=true` is not evidence of present order activity, but
+the combination of retained credentials, auto-deploy enabled and CI gating
+disabled is a latent broker-reactivation risk if a future main revision
+reintroduces a submit path. The masked variables do not identify the active
+Alpaca key client, and an external consumer of the same PAPER key remains
+unexcluded. Current single-writer acceptance still fails closed.
+
+The acceptance checklist is now:
+
+| gate | status on 2026-11-18 |
+| --- | --- |
+| authoritative broker versus simulation source/date | explicit: Alpaca PAPER, Clean legacy broker context and Splendid internal simulation remain separate |
+| matched orders/fills/positions | unchanged: 1 exact Clean binding, 27 high-confidence Clean-lineage rows, 5 runtime-unassigned; current private broker positions/open orders unavailable |
+| risk/accounting/ledger | both current deployments declare no order authority; historical Clean WARN/FAIL exceptions remain unresolved |
+| deployed SHA parity | freshly accepted for observation: main, Clean and Splendid all `78d3613…` |
+| rollback/durable evidence | Clean volume attachment, mount path, maximum and region are proven; backup/export contents and restore test remain missing |
+| cost impact | dated baseline now measured at $29.85 combined ($15.91 Splendid, $13.94 Clean); prospective savings remain unverified and past accrued cost is not recoverable |
+| auto-deploy/single writer | fail closed: Clean retains masked PAPER credentials, auto-deploys `main`, and does not wait for CI; active key/client ownership is unknown |
+
+The safe consolidation sequence remains conditional: export and checksum the
+Clean volume, prove a restore into a non-writing sandbox, capture current Alpaca
+positions/open orders/recent immutable order IDs and masked key-client use,
+resolve or retain every ledger exception, and verify no independent credential
+consumer. Only then may the operator disable Clean's duplicate auto-deploy and
+stop Clean compute while retaining the volume and a tested rollback path. The
+screenshots identify where those controls are located; they do not authorize or
+prove any change.
+
+There are 13 days to the 2026-12-01 hard review. The next executable step is a
+read-only backup/export and restore-proof capture for
+`trading-bot-volume`, plus the authenticated Alpaca PAPER state/key-client
+export. Until those exist, no stop, pause, credential rotation, auto-deploy
+change, consolidation or single-writer acceptance is claimed.
+
+
+## 2026-11-19 Issues #324/#325 — exact Clean restore boundary from fresh dual-runtime audits
+
+Emergency stabilization remains the only objective. This run used only the
+curated read-only `/paper/daily-audit` and `/paper/deployment-info` surfaces
+to bind the two current state systems and define what a non-destructive Clean
+volume backup/restore must reproduce. It did not call `/paper/status`,
+`/paper/journal`, `/paper/run`, report compilation or any repair endpoint.
+No service, runner, halt, variable, credential, order, volume, deployment,
+strategy, ML, research or automation state was changed.
+
+At 08:59 CST, GitHub main, Clean and Splendid still matched exact SHA
+`78d36138198eeec0895ecef998539467e4943edb`. Clean deployment
+`e3f17e68-caab-4694-977b-928d8fc878cd` and Splendid deployment
+`878d4a63-044a-46b2-bb8c-10ca8b2884ab` were unchanged and both declared
+`places_orders=false`.
+
+The fresh compact audits prove the runtimes remain separate:
+
+| field | Clean / dazzling-dedication | Splendid / splendid-creativity |
+| --- | --- | --- |
+| generated | 2026-11-19 08:58:57 CST | 2026-11-19 08:59:08 CST |
+| internal account | cash/equity `-26064.308325 / -26064.31`; flat | cash `12179.642219`; equity `13168.35`; open internal JOBY position; unrealized `1.17` |
+| epoch | `stable-paper-v1-20260810-clean01`; blocked legacy fallback | `stable-paper-v5-20260914-issue222-flat-successor01`; active successor |
+| accounting | WARN; 193 coverage issues, 50 economic issues, 303 parsed rows | PASS; zero coverage/economic issues, 147 parsed rows |
+| canonical ledger | chain valid; 55 rows; SHA-256 `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0` | chain valid; 235 rows; SHA-256 `13592260a505cb37de07f3edde096dc73d2f510272971bc254ad316260110c25` |
+| state projection | FAIL; 37 current rows vs 55 ledger rows; 18 missing from state | PASS; 147 current rows; zero omissions; exact parity |
+| risk | halted on retained 3% daily-loss latch; self-defense active | not halted; self-defense clear |
+| runner | enabled; no active error; last successful cycle 08:57:11 CST | enabled; no active error; last successful cycle 08:57:32 CST |
+| market data | PASS; no in-flight/unclassified requests | PASS; no in-flight/unclassified requests |
+| overall | FAIL, fail-closed | PASS |
+
+Both services are actively cycling their own internal paper systems. That fact
+does not contradict `places_orders=false`: the current runners are not
+tracked Alpaca broker submitters. Clean remains credential-bearing and its
+active runner plus automatic main-branch deploy path preserve the latent
+reactivation risk documented on Nov 18. Private Alpaca state and active
+key-client identity remain unavailable.
+
+A valid Clean backup must copy and checksum the **entire** mounted `/data`
+tree as one evidence unit. A selective state-only copy is unsafe. Known critical
+members include `state.json`, `trade_journal.json`,
+`trade_journal_backup.json`, `canonical_execution_ledger.jsonl`,
+state backups and recovery-status files, `runtime_controls.json`,
+`state_snapshots/`, `forensic_archives/`, and successor/reconciliation
+markers. Lock files may be transient, but they must not be used as a reason to
+omit any immutable or recovery evidence.
+
+Restore acceptance is deliberately non-repairing. In an isolated non-writing
+sandbox with broker credentials absent, the restored Clean tree must reproduce:
+
+1. canonical ledger hash
+   `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`
+   and exactly 55 rows;
+2. exactly 37 state-projected current rows and all 18 missing-from-state
+   execution identifiers;
+3. the blocked legacy epoch, 193 accounting coverage issues, 50 economic
+   issues and the retained risk halt;
+4. zero broker-order authority and no outbound broker credentials;
+5. a byte-manifest/hash for every exported file, plus the volume identity,
+   mount `/data`, configured 5.00 GB maximum and US West region.
+
+A restore that silently achieves parity, clears the halt, changes the negative
+internal balance or drops forensic files is a failed restore because it has
+rewritten evidence. Splendid's independent hash/row/position boundary above is
+the control proving the restored Clean sandbox did not attach or read the
+Splendid volume.
+
+One reporting defect is now explicit: the Clean compact audit's `full_audit`
+field points to the Splendid public domain. Following that link would silently
+switch account contexts. Clean evidence must be captured from the Clean domain
+directly and labeled by deployment ID; the embedded cross-runtime link is not
+accepted as provenance. No code repair is authorized until identity and
+reconciliation gates are complete.
+
+The acceptance checklist remains fail closed. Deployed SHA parity, separate
+runtime identities, the Clean volume attachment and the exact restore
+invariants are now documented. Still missing are the provider-side export,
+file manifest/checksums, isolated restore proof, current Alpaca positions/open
+orders/recent immutable order IDs, masked active key-client binding and verified
+prospective cost reduction. There are 12 days to the 2026-12-01 hard review.
+The next executable step is an operator/provider read-only export of the full
+Clean volume and a credential-free sandbox restore that demonstrates the five
+invariants above. No pause, stop, credential rotation, auto-deploy change,
+consolidation or single-writer acceptance is claimed.
+
+
+## 2026-11-20 Issues #324/#325 — broker-order join remains unobservable; exact internal boundaries refreshed
+
+Objective: close the order-ownership gap as far as current read-only surfaces permit. Observation window: 2026-11-20 09:01–09:03 CST. No strategy/research work, state mutation, `/paper/run`, report compilation, deployment, service/volume setting, credential, runner or halt change was performed. Exact deployed commit on both runtimes remained `78d36138198eeec0895ecef998539467e4943edb`; Clean deployment `e3f17e68-caab-4694-977b-928d8fc878cd`, Splendid deployment `878d4a63-044a-46b2-bb8c-10ca8b2884ab`. Both deployment-info surfaces still declare `places_orders=false`.
+
+### Read-only execution map
+
+| Boundary | Clean | Splendid |
+|---|---|---|
+| Status authority | read-only; `places_orders=false` | read-only; `places_orders=false` |
+| Runner | enabled; last success 2026-11-20 08:59:37 CST; no error; new entries blocked by retained halt | enabled; last success 2026-11-20 08:55:48 CST; no error |
+| Internal positions at observation | 0 | 0 |
+| Broker positions/open orders | **not exposed; unverified** | **not exposed; unverified** |
+| Last internal execution | HOOD exit `e746b3e674654f9199402c8904df1f43`, legacy epoch, 2026-08-14 08:51:07 CDT | JOBY exit `fb3098a9badb41ab867df6ee3bc0da31`, path `JOBY|short|1795185944|3.938600`, successor epoch, 2026-11-20 09:01:34 CST |
+| Current internal equity | -$26,064.31; halted | $13,187.91; clear |
+| Journal broker join fields | none in 30-row full journal | none in 30-row full journal |
+
+Splendid's exact new internal lifecycle was entry `3399679a532d4a93adf5d340833c50ad` at 08:45:44 CST and exit `fb3098a9badb41ab867df6ee3bc0da31` at 09:01:34 CST, producing internal realized P/L -$12.72; the runtime was internally flat afterward. This proves only a simulation lifecycle. Neither full journal contains `broker_order_id`, `order_id`, `client_order_id`, Alpaca ID or another immutable broker binding. Clean's journal remains legacy-only and its last row remains August 14. Therefore no current runtime endpoint can prove that either runtime placed, owns or did not place an Alpaca paper order. Internal flatness must not be reported as broker flatness.
+
+### Fail-closed ownership and consolidation decision
+
+Single-writer acceptance remains **blocked**. The required independent join is the Alpaca PAPER account's current positions, open orders and recent immutable order/activity IDs plus timestamps and a masked account fingerprint, compared to runtime execution IDs and Railway request/log provenance. The installed Alpaca connector exposes market data only, not account/order history. No account number, key or secret was read or printed.
+
+If the operator elects to pause possible independent Clean generation before that join is available, use this reversible sequence: (1) export/checksum the entire Clean `/data` volume and record the current deployment/variable inventory with values masked; (2) retain the volume and service; (3) set only Clean `AUTO_TRADING=false` and redeploy under operator control; (4) verify Clean `/paper/status` reports `auto_runner.enabled=false`, no new journal/ledger rows, the retained halt, and unchanged state/ledger hashes; (5) keep the Alpaca PAPER credentials unchanged until dependency and ownership evidence is captured; (6) rollback only by restoring the recorded variable after single-writer acceptance. This is a recommendation, **not an action taken or a pause claimed**.
+
+Acceptance checklist remains fail-closed: authoritative broker vs simulation source/date labeled; positions/open orders/order IDs matched or exceptions enumerated; exact SHA/deployment parity recorded; accounting/ledger/risk checks retained; full-volume export and credential-free restore proven; rollback and measured monthly cost captured. Only then may stopping Clean compute while retaining its volume and disabling duplicate auto-deploy be proposed.
+
+Missing evidence / next executable step: obtain a read-only Alpaca PAPER order/activity export and masked account fingerprint, then join by immutable order/client-order ID and timestamp against both runtime journals and Railway logs. If no join field exists, classify each broker order as unmatched rather than inventing ownership. **11 days remain to Dec 1.** No consolidation, broker ownership, pause, cost saving or profitability acceptance is claimed.
+
+
+## 2026-11-21 Issues #324/#325 — exact deployed code has no broker writer; historical/external ownership still unverified
+
+Objective: close the code-side half of the broker-to-runtime execution map at the exact deployed SHA. Observation window: 2026-11-21 08:57–09:02 CST. Read-only repository inspection plus `/paper/status` and `/paper/deployment-info` only. No `/paper/run`, report compilation, state/history mutation, deploy, merge, credential, variable, runner, halt, service or volume change.
+
+### Exact deployed identity and runtime boundary
+
+Both environments remain on `78d36138198eeec0895ecef998539467e4943edb`: Clean deployment `e3f17e68-caab-4694-977b-928d8fc878cd`; Splendid deployment `878d4a63-044a-46b2-bb8c-10ca8b2884ab`. Both deployment/status surfaces declare `places_orders=false`. Both runners skipped on 2026-11-21 because the market is closed for the weekend.
+
+Clean remains internally flat, equity -$26,064.31, risk halted, and its last internal execution remains legacy HOOD exit `e746b3e674654f9199402c8904df1f43` (2026-08-14 08:51:07 CDT). Splendid is not internally flat: it retains a PL short with 57.50043379042731 shares after a partial exit, entry 11.524999618530273 and last internal mark 10.524999618530273; internal unrealized P/L $57.50 and equity $13,241.50. Splendid's last internal execution is PANW exit `5925394ba8e54d31b62605d10f0dbc81`, path `PANW|short|1795190620|348.255000`, from 2026-11-20. These are simulation facts only; neither endpoint exposes Alpaca PAPER positions or open orders.
+
+### Exact-SHA broker capability inspection
+
+A fresh archive of deployed SHA `78d361...` was inspected without importing the application or reading secrets.
+
+- `repository_validation.py`: PASS; 357/357 tracked Python files parsed, 0 compile errors, 0 static contract errors.
+- AST scan excluding tests: **0 production broker SDK imports** across Alpaca, Tradier, Robinhood, IBKR, Coinbase, Kraken, Binance and CCXT tokens.
+- AST scan: **0 production order-call sites** for `submit_order`, `place_order`, `send_order`, `create_order`, `execute_order`, market/limit submitters or `broker_submit_order`.
+- Full exact-tree text search found no production Alpaca/Tradier/Robinhood client, broker endpoint, credential-read or client/broker order-ID implementation. The only Alpaca references outside tests/docs are independent market-price evidence strings.
+- `requirements.txt` still declares `alpaca-trade-api`, but the exact production tree does not import it.
+- 70 literal references to `LIVE_TRADING_ENABLED`/`BROKER_MODE`-class guards exist across 36 production files. Those guards reject live/broker contexts; they do not instantiate a broker client.
+- Railway startup is exactly the tracked `railway.json`/Procfile Gunicorn command: `bootstrap_wsgi:app`, one worker, four threads. No alternate tracked startup script or broker worker exists.
+- No other tracked broker integration was found. FinancialModelingPrep and market-data access are research/price dependencies, not execution brokers.
+
+**Conclusion:** the current tracked application at the exact SHA deployed to both Railway services has no code path that can submit a broker order. Therefore current internal executions, including PL/PANW, are simulation lifecycle rows and cannot be the source of a new Alpaca order through this tracked build. This materially lowers present order-generation risk but does **not** prove historical Alpaca order ownership, revoke the credential-bearing Clean environment, exclude an external/untracked client using the same keys, or establish the broker account's current positions/open orders.
+
+### Acceptance impact and next executable step
+
+The code-side “no tracked broker writer” gate now passes for `78d361...`. Single-writer and consolidation acceptance remain blocked on the independent Alpaca PAPER export: masked account fingerprint, positions, open orders and immutable order/activity IDs with timestamps, joined against Railway logs and both runtime journals. Any broker order lacking an exact join remains an enumerated unmatched exception; never infer ownership from ticker, time proximity or internal P/L.
+
+The reversible operator-controlled Clean pause sequence recorded on 2026-11-20 remains recommended after full `/data` export/checksum; it was not executed here. Stopping Clean compute or disabling duplicate auto-deploy remains prohibited until volume restore, dependency, rollback and broker-account gates pass. **10 days remain to Dec 1.** No broker ownership, pause, consolidation, cost reduction, broker flatness or profitability acceptance is claimed.
+
+
+## 2026-11-23 — emergency stabilization: deployed paper/broker-mode boundary verified
+
+### Objective and read-only method
+
+Resolve the remaining runtime-mode ambiguity without changing either service. Exact deployed source at `78d36138198eeec0895ecef998539467e4943edb` defines `clean_epoch_validation_release._paper_only()` as true only when both `LIVE_TRADING_ENABLED` is not truthy and `BROKER_MODE` is not one of `live`, `real`, or `production`. The public read-only `/paper/clean-epoch-validation-release-status` endpoint exposes that derived value as `last_result.checks.paper_runtime` and separately declares `authority.paper_only` and `authority.places_orders`; it exposes no credential value. I read that endpoint and `/paper/deployment-info` on both runtimes at 2026-11-23 09:02-09:03 CST (15:02-15:03 UTC). No state-mutating endpoint, report compilation, broker action, runner change, credential change, deploy, merge, volume action, halt clear, or service stop occurred.
+
+### Captured execution map evidence
+
+| Runtime | Deployment | Exact SHA | Derived environment mode | Endpoint authority | Risk state |
+| --- | --- | --- | --- | --- | --- |
+| Clean (`trading-bot-clean.up.railway.app`) | `e3f17e68-caab-4694-977b-928d8fc878cd` | `78d36138198eeec0895ecef998539467e4943edb` | `paper_runtime=true` (therefore neither live flag nor live broker mode requested) | `paper_only=true`, `places_orders=false` | halted; `daily loss limit hit (3.0%)` |
+| Splendid (`web-production-e1796.up.railway.app`) | `878d4a63-044a-46b2-bb8c-10ca8b2884ab` | `78d36138198eeec0895ecef998539467e4943edb` | `paper_runtime=true` (therefore neither live flag nor live broker mode requested) | `paper_only=true`, `places_orders=false` | not halted; empty halt reason |
+
+Both processes report startup on 2026-11-05 within 13 seconds of one another and remain at exact SHA parity. This closes the specific current-runtime configuration gap: neither deployed process has requested live execution or a live/real/production broker mode, and both self-declare no order-placement authority. Combined with the 2026-11-21 exact-tree proof that the deployed tracked build has no production broker client or submission call site, current tracked Railway code cannot submit an Alpaca order.
+
+### Remaining blockers, acceptance checklist, and next action
+
+This does **not** prove historical Alpaca PAPER order ownership, exclude another untracked/external client using the same credentials, or provide the broker account fingerprint, positions, open orders, activities, or immutable broker order IDs. Internal Clean/Splendid positions and P/L remain non-comparable to Alpaca and are not broker evidence.
+
+Acceptance remains blocked until an independent Alpaca PAPER export supplies a masked account fingerprint plus positions, open orders and order/activity IDs with timestamps; each broker item must be joined exactly to Railway logs and runtime journal/execution IDs, with every unmatched item retained as an exception. Only then can one writer be designated and Clean compute/auto-deploy consolidation be proposed after full `/data` export, checksum, dependency/restore proof, rollback rehearsal and measured cost baseline. The previously documented operator-controlled Clean pause remains recommended but was **not** executed. **8 days remain to the Dec 1 review.** No broker ownership, pause, consolidation, cost reduction, broker reconciliation, profitability or milestone acceptance is claimed.
+
+
+## 2026-11-24 — emergency stabilization: Alpaca API-source orders and historical writer path isolated
+
+### Objective and evidence scope
+
+Resolve the highest-value remaining ownership question using only read-only evidence. No broker call, state-mutating endpoint, report compilation, deploy, merge, runner/halt/credential/volume/service change, or order action occurred.
+
+Evidence reviewed:
+
+- user-supplied Alpaca dashboard screenshots captured 2026-11-23, showing historical PAPER orders and API configuration;
+- the now-complete Git history for the repository through the April order dates;
+- the connected Alpaca capability inventory, which is market-data-only and cannot read private account identity, positions, orders, or activities.
+
+### New broker-side facts
+
+1. The Alpaca configuration screenshot shows the endpoint `https://paper-api.alpaca.markets/v2`. This independently confirms the pictured account activity is PAPER, not live.
+2. The order-table screenshots show filled market orders with `Source: access_key`. Therefore those pictured orders were submitted through an Alpaca API key, not entered manually in the dashboard.
+3. The screenshots include fills on April 13, April 21, and April 22, 2026. The latest visible fill is April 22 at 08:33:01 AM. The user reports no activity after April 22; the screenshots are consistent with that statement but are not a complete machine-readable export.
+4. The screenshots do not expose an account fingerprint or immutable Alpaca order IDs. They therefore cannot alone bind an order to Clean, Splendid, a particular Railway deployment, or an external client that shared the key.
+
+### Historical repository writer evidence
+
+The prior current-tree conclusion remains correct only for the present deployed SHA: `78d36138198eeec0895ecef998539467e4943edb` has no broker client or submission call site. Full Git history proves that older revisions did contain real Alpaca PAPER order writers on the relevant dates:
+
+- Commit `495d9e70f9161f9c58205f2f13d5a4978908398b` (2026-04-12 17:14 CDT), the latest repository commit before the April 13 pictured orders, instantiated Alpaca `TradingClient(..., paper=True)`, read `AUTO_TRADING`, called `submit_order` for buys and sells, and started an automatic loop every 300 seconds.
+- Commit `8203d8a8817db38f634d6431b8bb8e574e1998d1` (2026-04-21 13:21 CDT) used `https://paper-api.alpaca.markets`, read Alpaca API credentials, and called `submit_order` on multiple lifecycle paths.
+- Numerous April 21 revisions retained an active broker writer. The last writer-bearing revision before removal was `c24fd2b482257fb60dbede38fa77d833c6d4da31` at 20:59 CDT; it instantiated `REST` against the Alpaca PAPER endpoint, submitted liquidation and entry market orders, and ran continuously every 300 seconds. Main removed the submission calls at `82cee66fbf322e95234bfa1160bbfab8d1f12238` at 21:03 CDT.
+- By the April 22 03:01 submission timestamps visible in Alpaca, repository main was already on a no-writer revision. By the April 22 08:30 fills, main was at `6e920466decaeae51643ca85879c32a1183bc74f`, also no-writer. This creates a specific deployment-lag/alternate-client discrepancy: an older writer-bearing Railway deployment may have remained active after main changed, or another client using the same key submitted the orders. Git commit time alone cannot distinguish those possibilities.
+
+### Ownership conclusion and acceptance impact
+
+**Supported:** the April Alpaca PAPER orders were API-key originated, and the Trading-bot repository had a capable automatic Alpaca PAPER writer on the same dates. The historical bot deployment is therefore a strong candidate source.
+
+**Not yet proven:** exact Clean versus Splendid ownership, the deployed SHA at each submission time, exact broker-to-journal lifecycle bindings, current broker positions/open orders, and whether any external/untracked client also used the key. Do not promote “strong candidate” to verified ownership without an exact order-ID/log join.
+
+The missing decisive evidence is now narrow and explicit: (a) immutable Alpaca order/activity IDs plus masked account fingerprint, current positions and open orders; and (b) Railway deployment history/logs for April 13, 21 and 22 showing the running deployment SHA and request/order evidence. Exact-join those fields to runtime journals/execution IDs; retain every unmatched item as an exception. If neither source can be recovered, record historical ownership as unresolved rather than fabricate a match.
+
+The reversible operator-controlled Clean pause remains recommended after full `/data` export/checksum, but it was not executed. Stopping Clean compute or duplicate auto-deploy remains prohibited until restore/dependency/rollback and current broker-state gates pass. **7 days remain to the Dec 1 review.** No exact broker ownership, pause, consolidation, cost reduction, broker reconciliation, profitability, or milestone acceptance is claimed.
+
+
+## 2026-11-25 — emergency stabilization: April 22 order-batch fingerprint rules out one writer instance
+
+### Objective and read-only method
+
+Fingerprint the broker-visible April 22 batch against the exact historical writer constraints, then verify present Clean/Splendid identity parity. Evidence was limited to the user-supplied Alpaca PAPER screenshots, immutable Git history, and public read-only `/paper/deployment-info`. No broker call, state-mutating endpoint, report compilation, deploy, merge, runner/halt/credential/volume/service change, or order action occurred.
+
+### Exact broker-batch reconstruction
+
+The horizontally scrolled Alpaca order-table screenshots are complementary views of the same rows. They expose **26 filled market orders submitted at exactly 2026-04-22 03:01:15 AM**, all with `Source: access_key`:
+
+- **18 buys:** ARM 85; PANW 12, 100, 1, 1, 12; CRWD 1, 1, 4, 1, 4, 1, 1; MSFT 5, 1, 5, 1; SNOW 100.
+- **8 sells:** NVDA 78; AVGO 1; AMD 154; META 25; INTC 327; NFLX 1, 1, 1.
+
+Repeated same-symbol orders within one second are material: CRWD appears in seven separate buys, PANW in five buys, MSFT in four buys, and NFLX in three sells. The screenshots do not expose immutable order IDs, so these rows remain broker-visible observations rather than exact lifecycle joins.
+
+### Historical writer comparison
+
+The last writer-bearing main revision before the no-writer transition, `c24fd2b482257fb60dbede38fa77d833c6d4da31`, cannot by itself generate this batch:
+
+- it allowed at most four entry orders per cycle (`MAX_TRADES_PER_CYCLE = 4`), while the batch contains 18 buys in one second;
+- it capped each entry quantity at 50 shares, while the batch contains ARM 85 and PANW/SNOW 100-share buys;
+- it ran one Python process from `Procfile: web: python app.py`, not a tracked multi-worker Gunicorn topology.
+
+The April 12 writer `495d9e70f9161f9c58205f2f13d5a4978908398b` also selected at most three new symbols per loop. Therefore neither a single instance of that writer nor a single instance of the final April 21 writer explains the 26-order fingerprint. The supported hypotheses are now bounded to: concurrent writer instances/services using the same key; a different historical writer revision still deployed; an external/untracked API client; or a combination. The current existence of two Railway projects makes concurrent historical writers plausible, but no April deployment record currently proves that Clean and Splendid both existed or were both active then.
+
+### Current runtime check
+
+At 2026-11-25 09:02 CST (15:02 UTC), public deployment evidence remained unchanged:
+
+| Runtime | Deployment ID | Exact SHA | Declared order authority |
+| --- | --- | --- | --- |
+| Clean | `e3f17e68-caab-4694-977b-928d8fc878cd` | `78d36138198eeec0895ecef998539467e4943edb` | `places_orders=false` |
+| Splendid | `878d4a63-044a-46b2-bb8c-10ca8b2884ab` | `78d36138198eeec0895ecef998539467e4943edb` | `places_orders=false` |
+
+Both processes still report the same Nov 5 startups. Present tracked Clean and Splendid remain simulation-only at the exact same SHA; this does not exclude an external client that retains the Alpaca key.
+
+### Acceptance impact and next action
+
+This fingerprint materially strengthens the historical duplicate-writer risk finding and rules out one specific single-instance explanation, but it does **not** establish exact Clean/Splendid ownership. The decisive next action remains recovery of April Railway deployment records/logs and Alpaca immutable order IDs/account fingerprint. Join the 26 rows by exact order ID and submission time to deployed SHA, service/deployment ID, and runtime journal/execution ID. If unavailable, retain all 26 as an enumerated unresolved API-origin batch; do not infer ownership from ticker/quantity/time alone.
+
+Current positions/open orders also remain unverified because the connected Alpaca capability is market-data-only. The operator-controlled Clean pause remains recommended after full `/data` export/checksum, but was not executed. Stopping Clean compute or duplicate auto-deploy remains prohibited until restore/dependency/rollback and current broker-state gates pass. **6 days remain to the Dec 1 review.** No exact ownership, pause, consolidation, cost reduction, reconciliation, profitability, or milestone acceptance is claimed.
+
+
+## 2026-11-26 — emergency stabilization: single-process self-duplication ruled out
+
+### Objective and read-only method
+
+Test the narrow remaining hypothesis that one historical Railway process could have multiplied its own Alpaca writer through Flask debug/reloader behavior. Evidence was limited to immutable Git objects for the three bounded historical writer revisions and current `origin/main`. No runtime or broker endpoint was called; no state, report, deploy, runner, halt, credential, volume, service, automation, or order action occurred.
+
+### Exact startup-path findings
+
+The three inspected writer revisions each used `Procfile: web: python app.py`, invoked `app.run(...)` without `debug=True` or an explicit reloader, and started exactly one background trading thread per OS process:
+
+- `495d9e70f9161f9c58205f2f13d5a4978908398b`: one `auto_trader` thread; at most three held/new symbols by its own `MAX_POSITIONS = 3` boundary.
+- `8203d8a8817db38f634d6431b8bb8e574e1998d1`: one `bot_loop` thread; one new buy per cycle, plus exits for qualifying existing positions.
+- `c24fd2b482257fb60dbede38fa77d833c6d4da31`: one `scheduler` thread; at most four entries per cycle and 50 shares per entry.
+
+Therefore a normal single process at any of these bounded revisions does not explain the April 22 fingerprint of 18 buys and 8 sells submitted in the same second, including seven CRWD buys, five PANW buys, four MSFT buys, three NFLX sells, and buy quantities above 50. The batch still requires one or more of: multiple OS processes/deployments sharing the key, a different historical revision/client, or an external/untracked API client. This rules out single-process self-duplication; it does not identify Clean or Splendid as the owner.
+
+Current repository main is unchanged at `78d36138198eeec0895ecef998539467e4943edb`. The Nov 21/23 exact-tree and runtime-mode findings therefore remain applicable: the current tracked build has no broker submitter and both last-observed runtimes declared paper-only/no-order authority. No fresh runtime claim is made from today's repository-only check.
+
+### Fail-closed acceptance checklist
+
+| Gate | Status | Required evidence before consolidation |
+| --- | --- | --- |
+| Authoritative source labeling | PASS for known observations | Keep Alpaca PAPER broker state separate from Clean/Splendid simulation state with source and timestamp. |
+| Exact order/fill ownership | BLOCKED | Alpaca immutable order/activity IDs and masked account fingerprint joined to April Railway deployment/service logs and runtime execution IDs; retain unmatched rows. |
+| Current broker positions/open orders | BLOCKED | Read-only Alpaca PAPER positions/open-orders export with observation time. |
+| Current tracked writer boundary | PASS at SHA `78d361...` | Reverify only if SHA/config changes; no tracked broker client or submit call exists. |
+| Risk/accounting/ledger preservation | PARTIAL/BLOCKED | Preserve Clean halt, 55-row ledger/hash, 37 state rows, 18 omissions and all evidence; obtain full `/data` export/checksum and credential-free restore proof. |
+| Deployed SHA/service parity | PASS at last observation; no change in main today | Any later deployment requires exact service/deployment/SHA recapture. |
+| Rollback | BLOCKED | Record masked variable inventory and prove the full-volume restore before any pause or stop. |
+| Cost impact | BLOCKED | Capture current Clean monthly compute/storage baseline and projected retained-volume cost before proposing compute shutdown. |
+
+### Ownership boundary, blocker, and next executable action
+
+No single execution writer can yet be accepted because the active Alpaca key-client identity and historical service/deployment join are unavailable. The operator-controlled Clean pause sequence already recorded remains the safest reversible containment recommendation after a full `/data` export/checksum: set only Clean `AUTO_TRADING=false`, retain service/volume/credentials, redeploy, and verify runner-disabled plus unchanged evidence hashes. It was **not executed** and no pause is claimed.
+
+The next executable action is the minimum independent retrieval: export the Alpaca PAPER account's masked fingerprint, current positions, open orders, and immutable April 22 order/activity IDs, plus Railway deployment history/logs covering April 22 03:01 CDT. Exact-join them to service/deployment SHA and any journal/execution IDs; enumerate every unmatched item. Only after that join, full-volume restore proof, rollback evidence, and measured cost baseline may stopping Clean compute while retaining its volume and disabling duplicate auto-deploy be proposed. **5 days remain to the Dec 1 review.** No exact ownership, pause, consolidation, cost reduction, reconciliation, profitability, or milestone acceptance is claimed.
+
+
+## 2026-11-27 — emergency stabilization: current two-runtime boundary refreshed; broker join still absent
+
+### Objective and read-only method
+
+Refresh the present Clean/Splendid execution boundary after the historical writer finding and test whether either public journal now exposes an exact broker-order join. Observation window: 2026-11-27 08:59–09:02 CST. Read-only calls were limited to `/paper/deployment-info`, `/paper/status`, `/paper/daily-audit`, `/paper/canonical-execution-ledger-status`, and `/paper/journal`. No `/paper/run`, report compilation, broker call, state mutation, deploy, merge, runner/halt/credential/volume/service/automation change, or order action occurred.
+
+### Current execution map
+
+| Boundary | Clean | Splendid |
+| --- | --- | --- |
+| Project / environment / service | `dazzling-dedication` / `Clean` / `Trading-bot` | `splendid-creativity` / `production` / `web` |
+| Deployment ID | `e3f17e68-caab-4694-977b-928d8fc878cd` | `878d4a63-044a-46b2-bb8c-10ca8b2884ab` |
+| Exact deployed SHA | `78d36138198eeec0895ecef998539467e4943edb` | same |
+| Declared order authority | `places_orders=false`; status read-only | `places_orders=false`; status read-only |
+| Runner | enabled; last success 08:58:31 CST; entries blocked by `risk_halted,self_defense_feedback_loop` | enabled; last success 08:57:10 CST; no runner error |
+| Internal positions | 0 | 0 |
+| Internal equity / cash | -$26,064.31 / -$26,064.3083 | $13,131.02 / $13,131.0232 |
+| Risk | halted; daily loss limit; self-defense active | not halted; feedback loop clear |
+| Accounting | WARN; 193 coverage issues, 50 economic issues | PASS; 0 coverage/economic issues |
+| Canonical ledger | FAIL; 55 rows, 37 state rows, 18 missing from state; hash `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0` | PASS; 268 total rows, 180 current/state rows, 0 missing; hash `9abd568ca46a1a505c40653c9af30eeb99ee8781ecf91cebda3167e7b83af949` |
+| Latest internal execution | HOOD exit `e746b3e674654f9199402c8904df1f43`, 2026-08-14 08:51:07 CDT, legacy epoch | MCHP exit `e9f1e1a53c904a83b200eb4839ef131a`, 2026-11-25 11:08:03 CST, successor epoch |
+| Broker positions/open orders | not exposed; unverified | not exposed; unverified |
+
+Both services are independently cycling simulation runners, but current main remains unchanged and the exact deployed tree still has no tracked broker submission path. Internal flatness is not broker flatness. Neither 30-row journal exposes `broker_order_id`, `order_id`, `client_order_id`, or any broker/client join field. Clean's journal remains legacy-only; Splendid's latest rows are internal successor executions. Consequently no public runtime surface can bind the April Alpaca API orders to either service or exclude an external client that retains the key.
+
+The Clean compact audit still embeds Splendid's `full_audit` URL. It is not accepted as Clean provenance; Clean evidence above came directly from the Clean domain and deployment identity.
+
+### Acceptance checklist and Dec 1 status
+
+| Gate | Result on 2026-11-27 |
+| --- | --- |
+| Broker vs simulation sources/date labeled | PASS for captured observations |
+| Exact orders/fills/positions matched | BLOCKED: private Alpaca IDs/fingerprint/positions/open orders and April Railway logs unavailable |
+| Risk/accounting/ledger checks | PASS for capture; Clean remains fail-closed and unreconciled, Splendid passes its current epoch |
+| Deployed SHA parity/no tracked writer | PASS at `78d361...`; recheck on any SHA/config change |
+| Single writer | BLOCKED: active key-client identity and historical deployment join unavailable |
+| Full Clean backup/restore and rollback | BLOCKED: provider export/checksum and credential-free restore proof unavailable |
+| Cost impact | BLOCKED: no measured Clean monthly compute/storage baseline or retained-volume projection |
+
+### Next executable action
+
+Retrieve the minimum independent evidence package: Alpaca PAPER masked account fingerprint, current positions, open orders and immutable April 22 order/activity IDs; April 22 Railway deployment/service/SHA history and logs; full Clean `/data` export with file hashes; and current Clean compute/storage cost. Exact-join broker rows to service/deployment and runtime execution IDs, preserving every unmatched exception. The reversible operator-controlled Clean pause previously specified remains recommended only after the full export/checksum; it was **not executed**. Do not stop compute or disable duplicate auto-deploy until broker ownership, restore, dependency, rollback and cost gates pass. **4 days remain to Dec 1.** No ownership, pause, consolidation, reconciliation, cost reduction, profitability, or milestone acceptance is claimed.
+
+
+## 2026-11-28 — emergency stabilization: tracked inter-service dependency sub-gate cleared
+
+### Objective and read-only method
+
+Determine whether the exact deployed repository requires Clean compute for Splendid runtime or mandatory GitHub validation, before any future consolidation proposal. Evidence was limited to current main at `78d36138198eeec0895ecef998539467e4943edb`, tracked production/workflow domain references, and public read-only `/paper/deployment-info` and `/paper/status` on both services at 2026-11-28 09:04–09:05 CST. No state/broker call, `/paper/run`, report compilation, deploy, merge, runner/halt/credential/volume/service/automation change, or order action occurred.
+
+### Dependency map
+
+The exact tracked tree contains **no production outbound HTTP call from Clean to Splendid or from Splendid to Clean**:
+
+- `daily_operational_audit.py`, `daily_self_check_compactor.py`, `one_link_check.py`, `self_check.py`, and `final_daily_audit_compactor.py` use the domains only to construct operator-facing links/default URLs. They do not import or invoke an HTTP client.
+- Hard-coded Clean `/paper/run` strings in `app.py` are inert curl examples, not executed calls. They remain hazardous operator guidance and are not evidence of a dependency or permission to invoke the endpoint.
+- `runtime_research_snapshot.py` is a standalone CLI HTTP collector. Its only tracked invoker is `refactor-audit.yml`, which explicitly passes the Splendid base URL.
+- `daily-operational-audit.yml` and `refactor-audit.yml` perform live validation against Splendid only. No tracked workflow calls the Clean domain.
+- Both runtimes expose their own `RAILWAY_PUBLIC_DOMAIN`, so the Clean fallback URLs in self-check modules are not the active base for Splendid.
+
+Therefore the **repository-internal app/workflow dependency sub-gate passes**: the tracked code does not require Clean compute to keep Splendid or exact-head live validation operating. This does not prove that untracked external automations, Railway service dependencies, health checks, manual tooling, or shared credentials do not depend on Clean.
+
+### Current identity and safety boundary
+
+| Runtime | Deployment / SHA | Weekend state |
+| --- | --- | --- |
+| Clean | `e3f17e68-caab-4694-977b-928d8fc878cd` / `78d361...` | running, internally flat, equity -$26,064.31, retained halt, runner enabled but skipped at 09:02:30 CST because weekend, `places_orders=false` |
+| Splendid | `878d4a63-044a-46b2-bb8c-10ca8b2884ab` / `78d361...` | running, internally flat, equity $13,131.42, not halted, runner enabled but skipped at 09:05:19 CST because weekend, `places_orders=false` |
+
+Main and both deployment identities remain unchanged. Internal flatness remains simulation-only and does not establish Alpaca broker flatness.
+
+### Consolidation acceptance impact and next action
+
+The dependency checklist now distinguishes a passed tracked-code sub-gate from unresolved external gates:
+
+- **PASS:** no tracked Clean-to-Splendid/Splendid-to-Clean runtime call; mandatory workflows target Splendid.
+- **BLOCKED:** external automation and Railway dependency inventory; Alpaca masked fingerprint, positions/open orders and immutable order IDs; April deployment/log ownership join; full Clean `/data` export/checksum and credential-free restore; rollback proof; current and projected Railway cost.
+
+The next executable action remains an operator/provider evidence export, not a compute stop: capture Railway service dependency/health-check/automation inventory plus current Clean cost; export and checksum all of Clean `/data`; retrieve the private Alpaca read-only package; then exact-join orders and rehearse restore without credentials. Only after those gates pass may stopping Clean compute while retaining its volume and disabling duplicate auto-deploy be proposed. The documented operator-controlled `AUTO_TRADING=false` containment remains a recommendation after export/checksum and was **not executed**. **3 days remain to Dec 1.** No ownership, pause, consolidation, reconciliation, cost reduction, profitability, or milestone acceptance is claimed.
+
+
+## 2026-11-30 — Dec 1 acceptance dry-run and conditional shutdown/export plan
+
+### Objective and read-only evidence
+
+Run the five-milestone acceptance review one day before the hard date and pre-stage a safe preservation/consolidation plan without changing either environment. Observation window: 2026-11-30 09:03–09:05 CST. Read-only calls were limited to `/paper/deployment-info`, `/paper/status`, `/paper/daily-audit`, and `/paper/journal`; current main and the latest handoff were inspected. No broker call, `/paper/run`, report compilation, state/history mutation, deploy, merge, pause, runner/halt/credential/volume/service/automation change, or order action occurred.
+
+Both services remain on exact SHA `78d36138198eeec0895ecef998539467e4943edb` and their unchanged deployment IDs. Both declare `places_orders=false`; the exact tree still has no tracked broker submitter. Clean completed a runner cycle at 09:00:24 CST with entries blocked by its retained risk halt/self-defense. It remains internally flat at -$26,064.31, accounting WARN with 193 coverage/50 economic issues, and ledger FAIL with unchanged 55 rows, 37 projected state rows, 18 omissions and hash `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`.
+
+Splendid completed its last reported cycle without runner error, is internally flat at $13,131.42, and passes risk/accounting/ledger checks. Its ledger advanced from 268 to 270 rows after one matched internal BWXT lifecycle on 2026-11-27: entry `ee96f69d0ab347fbb2e0cfa6bf2f5509` at 09:42:37 CST and exit `947b0822a5dd4b4bba891200e76562fa` at 09:49:33 CST for internal P/L +$0.40. Current-epoch ledger/state parity is exact at 182 rows; current ledger hash is `c4ffc1a04d9eee61828ab2492397a08599174b0e8a3ea27c6892fde859973ab2`. The journal still exposes no broker/order/client ID field, so this lifecycle is simulation evidence only.
+
+### Dec 1 milestone dry-run
+
+| Required outcome | Status on Nov 30 | Evidence / blocker |
+| --- | --- | --- |
+| 1. Verified Alpaca PAPER order ownership and one safe writer | **FAIL/BLOCKED** | April orders are proven PAPER and `access_key` sourced; current tracked code has no writer; exact Clean/Splendid ownership, active key client and immutable order/log join remain unavailable. |
+| 2. Broker/internal ledger reconciled or remaining exceptions documented | **PARTIAL** | Clean's 18 projection omissions, 193 accounting gaps and the unmatched 26-order April API batch are explicitly preserved; no broker-to-runtime reconciliation or current broker position/open-order proof exists. No P/L is fabricated. |
+| 3. Verified guards/runtime stability and no live orders | **PARTIAL/PASS for tracked runtimes only** | Same exact paper-only/no-writer SHA, Clean halt works, Splendid checks pass and both runners are stable. An external/untracked client using the key remains unexcluded; private broker state is unavailable. |
+| 4. Measured Railway monthly cost reduction without evidence loss | **FAIL/BLOCKED** | No provider-measured Clean baseline, retained-volume projection, or realized saving is recorded; no service was stopped. |
+| 5. Independently verified net paper performance after costs with complete closed-trade coverage | **FAIL/BLOCKED** | Broker-verified complete coverage and fees/slippage are unavailable. Splendid's current 30-row internal journal sample is net -$33.27, profit factor 0.75 and 38.89% win rate; it cannot support positive expectancy or profitability. |
+
+Unless the missing provider/broker package arrives before the review, the milestone set must be reported failed on Dec 1 rather than extended.
+
+### Conditional shutdown/export plan — prepared, not executed
+
+1. **Freeze evidence first:** record both deployment/service/project IDs, exact SHA, masked variable names, public status/audit/journal snapshots, April Alpaca screenshots/activity, and April Railway deployment/log history if recoverable.
+2. **Export Clean completely:** copy the entire mounted `/data` tree, including state, journals/backups, canonical ledger, runtime controls, snapshots, forensic archives and recovery/successor markers. Produce per-file hashes and a manifest with volume ID, `/data` mount, region and capacity. Do not omit or rewrite failed evidence.
+3. **Prove restore without authority:** attach a copy to an isolated credential-free, non-writing sandbox. Require ledger hash `7f587d15...`, 55 rows, 37 state rows, all 18 omissions, retained halt, 193/50 accounting exceptions, and zero broker authority. Any automatic repair or cleared halt fails restore acceptance.
+4. **Capture broker and dependency state:** obtain a masked Alpaca PAPER fingerprint, current positions/open orders, immutable April order/activity IDs, and Railway dependency/health-check/automation inventory. Exact-join or enumerate every unmatched exception.
+5. **Contain Clean reversibly:** only after steps 1–4, operator sets only Clean `AUTO_TRADING=false` and redeploys the same reviewed SHA while retaining service, volume and credentials. Verify runner disabled, no new rows, unchanged hashes/halt, and Splendid health. This is a recommended operator action, not executed here.
+6. **Measure before shutdown:** capture Clean compute/storage monthly baseline and the projected cost with compute stopped but volume retained. No cost-saving claim until an actual billing delta is observed.
+7. **Stop compute last:** only after broker ownership, restore, dependency, containment and cost gates pass, stop Clean compute and disable duplicate auto-deploy while retaining the volume and export. Preserve rollback metadata; never delete the project or volume.
+8. **Rollback:** if an accepted dependency fails, restart the same Clean service at the recorded SHA with its retained volume. Do not re-enable `AUTO_TRADING` until broker ownership/single-writer acceptance is independently re-established.
+
+**1 day remains to Dec 1.** No pause, shutdown, consolidation, cost reduction, ownership, broker reconciliation, positive expectancy, profitability, or milestone acceptance is claimed.
+
+
+## 2026-12-01 — hard-review outcome: milestone set FAILED; preservation-first shutdown/export plan
+
+### Outcome and evidence scope
+
+The Dec 1 milestone set is **FAILED**. The date is not extended and no replacement target is invented. Read-only review at 2026-12-01 09:01–09:03 CST used current main plus `/paper/deployment-info`, `/paper/status`, `/paper/daily-audit`, and `/paper/journal` on both services. No broker call, `/paper/run`, report compilation, state/history mutation, deploy, merge, pause, shutdown, runner/halt/credential/volume/service/automation change, or order action occurred.
+
+Both services remain on exact SHA `78d36138198eeec0895ecef998539467e4943edb`, retain their prior deployment IDs, and declare `places_orders=false`. The exact tracked tree still has no broker submission path.
+
+- **Clean:** runner completed successfully at 09:01:12 CST but new entries remained blocked by `risk_halted,self_defense_feedback_loop`; internally flat at -$26,064.31. Accounting remains WARN with 193 coverage/50 economic issues. Ledger remains FAIL and unchanged: 55 rows, 37 state rows, 18 omissions, hash `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`.
+- **Splendid:** runner remained error-free and opened internal paper positions in AMD and NRG. Entry `43bbe1d7945749a59b95a90f3e388d30` (`AMD|long|1796136368|441.950000`) was recorded at 08:46:08 CST; entry `400b4041bbab4570a6e61c7bad003bd5` (`NRG|long|1796136938|97.180000`) at 08:55:38 CST. Daily audit showed internal equity $13,141.19, unrealized +$9.77, accounting PASS, and exact 184-row current-epoch ledger/state parity within 272 total rows; hash `fa8d8d0faf3fb6951d729d1e497a7f61a54de7e879cb40f1fa2e96148a1017dc`.
+
+Neither journal exposes a broker/order/client ID field. The two Splendid positions and all P/L above are simulation facts, not Alpaca positions or broker P/L.
+
+### Final milestone disposition
+
+| Dec 1 requirement | Final disposition | Exact basis |
+| --- | --- | --- |
+| 1. Verified Alpaca order ownership and one safe execution writer | **FAILED** | April orders are PAPER and API-key sourced, but immutable Alpaca IDs, masked fingerprint, active key-client identity, and April Railway service/SHA/log join remain unavailable. Current tracked runtimes cannot submit, but an external/untracked client is not excluded. |
+| 2. Broker/internal ledger reconciled or exceptions documented | **PARTIAL, not accepted as reconciliation** | The unmatched 26-order April batch, Clean's 18 state omissions and 193/50 accounting exceptions are durably enumerated without fabricated P/L. Broker positions/open orders and exact lifecycle joins remain unavailable. |
+| 3. Risk guards/runtime stability/no live orders | **PARTIAL** | Clean's hard halt works; Splendid risk/accounting/ledger and both runners are stable; current tracked code is paper-only/no-writer. Private broker state and any external key client remain unverified. |
+| 4. Measured Railway cost reduction without evidence loss | **FAILED** | No provider-measured Clean baseline/projection, full-volume restore proof, compute shutdown or realized billing reduction exists. |
+| 5. Independently verified net paper performance after costs with complete coverage | **FAILED** | No broker-complete matched sample or fee/slippage coverage exists. Splendid's current 30-row internal sample is net -$61.66, profit factor 0.54 and 31.25% wins; open positions do not establish profitability. |
+
+Overall result: **FAILED — 0/5 fully accepted; 2 partial safety/evidence outcomes; 3 failed outright.** Profitability is not demonstrated or claimed.
+
+### Shutdown/export plan — required next path, not executed
+
+1. **Preserve identities and read-only evidence:** record both project/environment/service/deployment IDs, exact SHA, public domains, masked variable names, dependency/health-check inventory, current status/audit/journal payloads, April Alpaca screenshots/activity, and any recoverable April Railway deployment/log records.
+2. **Export all Clean durable evidence:** copy the entire mounted `/data` tree through an operator/provider-controlled backup path. Include state and backups, trade journals, canonical ledger, runtime controls, snapshots, forensic archives, recovery/successor markers, and a per-file SHA-256 manifest plus volume ID, mount, region and capacity. Do not delete or rewrite the source volume.
+3. **Verify credential-free restore:** restore a copy into an isolated non-writing sandbox with no Alpaca credentials. It must reproduce the Clean ledger hash, 55 rows, 37 state rows, all 18 omissions, retained halt, and 193/50 accounting exceptions. Any automatic repair, cleared halt, or changed balance/hash fails acceptance.
+4. **Close or freeze the broker exception:** obtain the Alpaca PAPER masked fingerprint, current positions/open orders and immutable April order/activity IDs via an operator-authorized read-only account/API/support export. Join them to Railway service/deployment/SHA/log evidence and runtime IDs; retain every unmatched row explicitly.
+5. **Contain Clean reversibly:** only after steps 1–4, operator sets only Clean `AUTO_TRADING=false`, redeploys the same reviewed SHA, and verifies runner disabled, no new journal/ledger rows, unchanged hashes/halt, and healthy Splendid. Retain service, volume and credentials. This was not performed.
+6. **Measure cost before consolidation:** capture Clean compute/storage monthly baseline and the projected retained-volume-only cost. A future saving requires an observed billing delta, not a promise.
+7. **Stop compute last:** only after broker ownership, restore, dependency, containment and cost gates pass, stop Clean compute and disable its duplicate auto-deploy while retaining the project, volume, external export and rollback record. Never delete the volume or historical evidence.
+8. **Rollback:** restart the same service/SHA against the retained original volume if an accepted dependency fails. Do not re-enable `AUTO_TRADING` until single-writer ownership is independently re-established.
+
+### Immediate blocker and next executable action
+
+The next action requires operator/provider access not available through public endpoints: full Clean `/data` backup plus masked Railway inventory/cost, and private Alpaca read-only order/account state. Until that package exists, do not stop Clean, disable auto-deploy, rotate credentials, clear the halt, change balances, or claim consolidation. Continue stabilization under the existing cadence; no new deadline is substituted for the failed Dec 1 review.
