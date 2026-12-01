@@ -76,6 +76,8 @@ class ProductionWriterCutoverContract:
     version: str = VERSION
 
     def __post_init__(self) -> None:
+        if self.current_owner != CURRENT_OWNER or self.target_interface != TARGET_INTERFACE:
+            raise ProductionWriterContractError("unexpected ledger owner or target interface")
         descriptor_digest = str(self.candidate_descriptor_sha256 or "").lower()
         if not _SHA256.fullmatch(descriptor_digest):
             raise ProductionWriterContractError(
