@@ -121,3 +121,12 @@ def test_contract_descriptor_declares_observational_boundary():
     assert descriptor["production_writes"] is False
     assert descriptor["state_store_commit"] is False
     assert descriptor["activation_performed"] is False
+
+
+@pytest.mark.parametrize("field", ("current_owner", "target_interface"))
+def test_contract_rejects_substituted_owner_or_interface(tmp_path, field):
+    contract = ProductionWriterCutoverContract.inspect(
+        SandboxLedgerIntentWriter(tmp_path / "ledger.jsonl", sandbox_io_enabled=True)
+    )
+    with pytest.raises(ProductionWriterContractError, match="owner or target interface"):
+        replace(contract, **{field: "unexpected-writer"}, contract_sha256="")
