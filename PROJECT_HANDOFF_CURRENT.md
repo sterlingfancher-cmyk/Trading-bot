@@ -6177,3 +6177,35 @@ Overall result: **FAILED — 0/5 fully accepted; 2 partial safety/evidence outco
 ### Immediate blocker and next executable action
 
 The next action requires operator/provider access not available through public endpoints: full Clean `/data` backup plus masked Railway inventory/cost, and private Alpaca read-only order/account state. Until that package exists, do not stop Clean, disable auto-deploy, rotate credentials, clear the halt, change balances, or claim consolidation. Continue stabilization under the existing cadence; no new deadline is substituted for the failed Dec 1 review.
+
+
+## 2026-12-02 — Issue #84 PR #327 merged; merge-head gates in progress
+
+### Objective and exact change
+
+Resume isolated Issue #84 implementation under the Dec 1 owner directive, starting from the existing active path rather than creating duplicate work. PR #327 (`fix/84-pin-writer-contract-owner`) contained the smallest missing fail-closed contract repair: `ProductionWriterCutoverContract` now rejects any `current_owner` or `target_interface` other than the accepted constants before validating the digest. Two parameterized regressions prove both substitution paths fail closed. The change is observational only; it does not implement, register or activate a writer, commit StateStore, place an order, change risk/strategy/AI authority, clear a halt, or mutate runtime evidence.
+
+### Review and merge evidence
+
+- PR exact head: `b059386d72ffaa35c35477e77fe31bb6d628f7c3`; base at creation `78d36138198eeec0895ecef998539467e4943edb`; exactly 2 changed files, +11/-0.
+- Exact diff reviewed: `trading/ledger_writer_contract.py` adds only the accepted-owner/interface assertion; `test_issue84_production_writer_contract.py` adds the two substitution regressions.
+- Exact-head workflows all passed:
+  - repository `46745576884`
+  - architecture `46745576941`
+  - change safety `46745576958`, including exact Gunicorn bootstrap smoke
+  - refactor/runtime `46745576988`, including exact Gunicorn startup smoke
+- Main advanced independently to handoff-only consolidation `0beb829d63e45c3918ffe263664bdafc3b38bc11`; compare was 2 ahead/1 behind with no code conflict and PR became mergeable.
+- Guarded squash merge with expected head succeeded as exact main `f82c9f9eba010769be06c02b46105cc616c6143b`.
+
+### Merge-head gate status and resume point
+
+Merge-head workflows started at 2026-12-02 09:05 CST:
+
+- repository `46910259613`: **success**
+- architecture `46910259802`: **success**
+- change safety `46910259693`: **in progress**
+- refactor/runtime `46910259625`: **in progress**
+
+No merge-head Gunicorn or settled Splendid acceptance is claimed until the two remaining workflows finish and their jobs are inspected. No duplicate workflow or runtime capture was launched. Next executable action: resume these exact workflow IDs, verify both merge-head Gunicorn smokes, then require settled Splendid deployment acceptance before calling PR #327 accepted or selecting the next Issue #84 adapter seam.
+
+#325 preservation remains unchanged: no Clean pause/stop, broker call, credential/volume/runner/halt change, auto-deploy change, or reconciliation claim occurred. The Dec 1 failure record and preservation-first shutdown/export plan remain controlling for Clean retirement.
