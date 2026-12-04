@@ -6211,3 +6211,8 @@ Repository and architecture workflows were not yet returned at checkpoint time. 
 ### Preservation boundary
 
 No Clean or Splendid state was read or changed, no broker call or order action occurred, and no service, credential, volume, runner, halt, risk setting, strategy, AI, auto-deploy, or automation was changed. The Dec 1 #325 failure and preservation-first Clean export/restore/reconciliation plan remain controlling; PR #330 does not authorize production writer activation or Clean retirement.
+
+
+### 09:05 CST exact-head workflow inventory addendum
+
+One final non-polling inventory found all six required workflow starts on unchanged PR head `f99cd31ac235caa12334799db99434cbce6084e2`. Repository safety `47360623748`, Stage F `47360623752`, Stage D StateStore `47360623663`, and architecture debt `47360623775` completed **success**. Refactor/runtime `47360623639` and change safety `47360623911` were **in progress**. Resume only those two exact run IDs; inspect the focused suites and both required Gunicorn steps before any merge decision.
