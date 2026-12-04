@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
 
@@ -13,6 +14,7 @@ from trading.ledger import (
     LedgerProjectionObservation,
 )
 from trading.ledger_writer import SandboxLedgerIntentWriter
+from trading.ledger_state_coordinator import SandboxLedgerStateCoordinator
 from trading.accounting import ExecutionSnapshot
 from trading.risk import RiskLimits
 from trading.state import (
@@ -29,6 +31,34 @@ from trading.transaction_journal import (
     SandboxTransactionJournal,
 )
 from trading.valuation import ProtectedMarkSnapshot
+
+
+def _coordinator_fixture(tmp_path):
+    ledger_path = tmp_path / "ledger.jsonl"
+    first = _row("", "execution-1", "entry")
+    _write(ledger_path, (first,))
+    state = _state(total_rows=1, epoch_rows=1)
+    store = CanonicalStateStore(
+        tmp_path / "canonical-state.json", sandbox_io_enabled=True
+    )
+    store.commit_sandbox(state)
+    adapter = CanonicalLedgerEvidenceAdapter(ledger_path)
+    intent = adapter.prepare_intent(
+        previous=adapter.observe(epoch_id="stable-paper-v5-test"),
+        current_state=state,
+        executions=(_intended_execution(event="entry", price=100.0),),
+    )
+    coordinator = SandboxLedgerStateCoordinator(
+        writer=SandboxLedgerIntentWriter(ledger_path, sandbox_io_enabled=True),
+        intent_journal=SandboxAppendIntentJournal(
+            tmp_path / "append-intent-journal.json", sandbox_io_enabled=True
+        ),
+        transaction_journal=SandboxTransactionJournal(
+            tmp_path / "transaction-journal.json", sandbox_io_enabled=True
+        ),
+        store=store,
+    )
+    return coordinator, intent
 
 
 def _canonical_json(value):
@@ -308,6 +338,137 @@ def test_durable_intent_writer_appends_exact_identity_and_restarts_idempotently(
     ).append_intent(intent, record, state)
     assert restarted == observation
     assert path.read_bytes() == settled
+
+
+def _execute_coordinator(coordinator, intent):
+    return coordinator.execute(
+        intent,
+        protected_marks=(
+            ProtectedMarkSnapshot(
+                symbol="SPY",
+                price=101.0,
+                source="protected-test-mark",
+                fresh=True,
+                plausible=True,
+                observed_at="2026-10-10 09:00:30 CDT",
+            ),
+        ),
+        risk_date="2026-10-10",
+        risk_limits=RiskLimits(
+            max_daily_loss_fraction=0.03,
+            max_intraday_drawdown_fraction=0.03,
+            hard_realized_loss_fraction=0.02,
+        ),
+        transaction_id="transaction-84",
+        recorded_at="2026-10-10 09:00:30 CDT",
+        created_at="2026-10-10 09:00:31 CDT",
+    )
+
+
+def test_sandbox_coordinator_commits_exact_ledger_and_state_once(tmp_path):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+
+    receipt = _execute_coordinator(coordinator, intent)
+    persisted = coordinator.store.read_sandbox()
+
+    assert receipt.execution_ids == ("execution-2",)
+    assert receipt.state_revision == 8
+    assert receipt.state_payload_sha256 == persisted.payload_sha256
+    assert persisted.snapshot().execution_ledger_rows == 2
+    assert persisted.snapshot().portfolio.cash == pytest.approx(900.0)
+    assert receipt.runtime_registration is False
+    assert receipt.production_writes is False
+    assert receipt.order_authority is False
+    assert coordinator.intent_journal.read_sandbox().phase == "append_bound"
+    assert coordinator.transaction_journal.read_sandbox().phase == "state_committed"
+
+
+def test_sandbox_coordinator_restart_is_byte_idempotent(tmp_path):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+    first = _execute_coordinator(coordinator, intent)
+    ledger_bytes = coordinator.writer.path.read_bytes()
+    state_bytes = coordinator.store.path.read_bytes()
+
+    restarted = SandboxLedgerStateCoordinator(
+        writer=SandboxLedgerIntentWriter(
+            coordinator.writer.path, sandbox_io_enabled=True
+        ),
+        intent_journal=SandboxAppendIntentJournal(
+            coordinator.intent_journal.path, sandbox_io_enabled=True
+        ),
+        transaction_journal=SandboxTransactionJournal(
+            coordinator.transaction_journal.path, sandbox_io_enabled=True
+        ),
+        store=CanonicalStateStore(coordinator.store.path, sandbox_io_enabled=True),
+    )
+    second = _execute_coordinator(restarted, intent)
+
+    assert second == replace(first, recovery_action="already_committed")
+    assert restarted.writer.path.read_bytes() == ledger_bytes
+    assert restarted.store.path.read_bytes() == state_bytes
+
+
+def test_sandbox_coordinator_recovers_crash_after_ledger_append(
+    tmp_path, monkeypatch
+):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+    original = coordinator.intent_journal.handoff_projection
+
+    def crash(*args, **kwargs):
+        raise RuntimeError("simulated crash after ledger append")
+
+    monkeypatch.setattr(coordinator.intent_journal, "handoff_projection", crash)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        _execute_coordinator(coordinator, intent)
+    assert CanonicalLedgerEvidenceAdapter(coordinator.writer.path).observe(
+        epoch_id="stable-paper-v5-test"
+    ).total_rows == 2
+    assert coordinator.store.read_sandbox().revision == 7
+
+    monkeypatch.setattr(coordinator.intent_journal, "handoff_projection", original)
+    recovered = _execute_coordinator(coordinator, intent)
+    assert recovered.state_revision == 8
+    assert recovered.recovery_action == "state_commit_replayed"
+
+
+def test_sandbox_coordinator_serializes_competing_retries(tmp_path):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+
+    def run(_):
+        peer = SandboxLedgerStateCoordinator(
+            writer=SandboxLedgerIntentWriter(
+                coordinator.writer.path, sandbox_io_enabled=True
+            ),
+            intent_journal=SandboxAppendIntentJournal(
+                coordinator.intent_journal.path, sandbox_io_enabled=True
+            ),
+            transaction_journal=SandboxTransactionJournal(
+                coordinator.transaction_journal.path, sandbox_io_enabled=True
+            ),
+            store=CanonicalStateStore(
+                coordinator.store.path, sandbox_io_enabled=True
+            ),
+        )
+        return _execute_coordinator(peer, intent)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        receipts = list(pool.map(run, range(2)))
+
+    assert {receipt.state_revision for receipt in receipts} == {8}
+    assert CanonicalLedgerEvidenceAdapter(coordinator.writer.path).observe(
+        epoch_id="stable-paper-v5-test"
+    ).total_rows == 2
+    assert coordinator.store.read_sandbox().revision == 8
+
+
+def test_sandbox_coordinator_descriptor_has_no_runtime_authority():
+    descriptor = SandboxLedgerStateCoordinator.descriptor()
+    assert descriptor["runtime_registered"] is False
+    assert descriptor["production_write_enabled"] is False
+    assert descriptor["places_orders"] is False
+    assert descriptor["ledger_before_state"] is True
+    assert descriptor["restart_idempotent"] is True
+    assert descriptor["production_writer_connected"] is False
 
 
 def test_durable_intent_writer_recovers_partial_append(tmp_path, monkeypatch):
