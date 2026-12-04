@@ -404,6 +404,15 @@ class CanonicalStateStore:
             with self._process_lock(exclusive=False):
                 return self._read_envelope_file(self.path)
 
+    def read_backup_sandbox(self) -> CanonicalStateEnvelope:
+        """Read the exact prior sandbox revision retained by the last commit."""
+        self._assert_sandbox()
+        with self._lock:
+            with self._process_lock(exclusive=False):
+                if not self.backup_path.is_file():
+                    raise StateStoreInvariantError("sandbox StateStore backup is missing")
+                return self._read_envelope_file(self.backup_path)
+
     @staticmethod
     def _fsync_directory(path: Path) -> None:
         try:
