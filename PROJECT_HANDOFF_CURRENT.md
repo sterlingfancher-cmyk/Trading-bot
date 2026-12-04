@@ -6177,3 +6177,37 @@ Overall result: **FAILED — 0/5 fully accepted; 2 partial safety/evidence outco
 ### Immediate blocker and next executable action
 
 The next action requires operator/provider access not available through public endpoints: full Clean `/data` backup plus masked Railway inventory/cost, and private Alpaca read-only order/account state. Until that package exists, do not stop Clean, disable auto-deploy, rotate credentials, clear the halt, change balances, or claim consolidation. Continue stabilization under the existing cadence; no new deadline is substituted for the failed Dec 1 review.
+
+
+## 2026-12-04 — Issue #84 sandbox ledger/StateStore coordinator opened as PR #330
+
+### Objective and exact change
+
+Advance the first unblocked Issue #84 dependency after PR #327 acceptance, without routine evidence polling or any production activation. Current main remained `f82c9f9eba010769be06c02b46105cc616c6143b`. No competing implementation PR was open. PR #330, branch `fix/issue84-sandbox-ledger-state-coordinator-20261204`, exact head `f99cd31ac235caa12334799db99434cbce6084e2`, contains three files and +394/-0.
+
+The new `SandboxLedgerStateCoordinator` composes the already accepted durable-intent writer, append-intent journal, transaction journal, and CanonicalStateStore behind one interprocess sandbox lock. One exact intent must append before exactly one next state revision. Retry after a completed transaction validates the immutable ledger/journal/state boundary and returns without rewriting bytes. A sandbox-only `read_backup_sandbox` exposes the prior envelope already retained by StateStore so a restart can deterministically close the narrow crash window after atomic state replacement but before journal terminalization.
+
+The coordinator is not imported by runtime composition, requires explicit sandbox I/O for every component, rejects cross-directory or overlapping persistence paths, and declares no runtime registration, production write, order, strategy, risk-limit, live, or AI authority.
+
+### Validation and CI resume point
+
+Focused additions prove exact ledger/state commit, byte-idempotent restart, crash after ledger append with revision 7 retained then exact recovery to revision 8, serialized competing retries, and the no-authority descriptor. The transient local environment lacks pytest, so no pytest pass is claimed. Instead:
+
+- Python compile and diff checks passed.
+- A direct full transaction/restart smoke passed: initial action `state_commit_replayed`, restart `already_committed`, revision 8, execution `execution-2`, unchanged ledger/state bytes.
+- A direct crash-after-append recovery smoke passed.
+- A direct two-peer competing-retry smoke passed with one ledger append and revision 8.
+- Full structural comparison passed with 0 new critical and 0 new warnings; accepted totals remained 80 duplicate groups, 137 info, 32 critical, 104 warnings.
+- Exact local head `68daed24829d4ed5ca8df120655680fd4389df4a` passed change-safety classification. The connector-published PR head differs only because the three file updates were committed sequentially through the contents API; remote blobs match the validated local files.
+
+Exact-head CI started on PR head `f99cd31...` and must be resumed rather than duplicated:
+
+- refactor/runtime `47360623639`: queued
+- Stage F canary `47360623752`: queued
+- change safety `47360623911`: queued
+
+Repository and architecture workflows were not yet returned at checkpoint time. Do not merge until every required exact-head workflow and both Gunicorn smokes pass. After any guarded merge, require merge-head gates and settled Splendid acceptance. No deployment or acceptance is claimed in this checkpoint.
+
+### Preservation boundary
+
+No Clean or Splendid state was read or changed, no broker call or order action occurred, and no service, credential, volume, runner, halt, risk setting, strategy, AI, auto-deploy, or automation was changed. The Dec 1 #325 failure and preservation-first Clean export/restore/reconciliation plan remain controlling; PR #330 does not authorize production writer activation or Clean retirement.
