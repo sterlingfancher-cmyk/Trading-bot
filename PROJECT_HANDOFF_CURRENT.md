@@ -6205,3 +6205,8 @@ Runtime/deployment job `145716580511` in run `47533654363` remained in progress 
 ### Preservation boundary
 
 The merge adds only an unregistered explicit-sandbox coordinator and prior-sandbox-envelope reader. No production writer was registered or activated. No Clean pause/stop, broker call, order action, state/history edit, credential/volume/runner/halt/auto-deploy change, cost claim, reconciliation claim or new deadline occurred. The Dec 1 #325 failure and preservation-first Clean export/restore/reconciliation plan remain controlling.
+
+
+### 09:04 CST deployment-acceptance addendum
+
+Runtime job `145716580511` completed its settle delay and step 5 `Verify exact-head Splendid deployment acceptance` **successfully** for exact main `8700caf3e225a3d8a26d20c532d10aa403b5c6c6`. PR #330's intended code is therefore merged and accepted on Splendid. Step 6 read-only runtime capture remained in progress; governed evidence and artifact steps had not started. Resume this same job once to record its final observational result and artifact or exact downstream blocker. The accepted change remains unregistered sandbox code and grants no production writer or order authority.
