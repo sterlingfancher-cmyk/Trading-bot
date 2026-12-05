@@ -6177,3 +6177,31 @@ Overall result: **FAILED — 0/5 fully accepted; 2 partial safety/evidence outco
 ### Immediate blocker and next executable action
 
 The next action requires operator/provider access not available through public endpoints: full Clean `/data` backup plus masked Railway inventory/cost, and private Alpaca read-only order/account state. Until that package exists, do not stop Clean, disable auto-deploy, rotate credentials, clear the halt, change balances, or claim consolidation. Continue stabilization under the existing cadence; no new deadline is substituted for the failed Dec 1 review.
+
+
+## 2026-12-05 — Issue #84 PR #330 merged; exact deployment acceptance in progress
+
+### Objective and guarded merge
+
+Resume unchanged PR #330 at exact head `f99cd31ac235caa12334799db99434cbce6084e2`, inspect the published three-file +394/-0 diff and finish its exact-head gate decision. No review submissions or inline threads existed, the PR was mergeable, and the code remained sandbox-only with no runtime import, production writer connection, order path, strategy/risk/AI change, halt clear, or evidence mutation.
+
+All required exact-PR-head workflows completed **success**:
+
+- repository safety `47360623748`
+- architecture debt `47360623775`
+- change safety `47360623911`, job `145136835713`, including the impact-aware/canonical suite and exact Gunicorn bootstrap smoke
+- refactor/runtime `47360623639`, job `145136835401`, including the exact Gunicorn startup smoke
+- Stage D StateStore `47360623663`
+- Stage F canary `47360623752`
+
+A guarded squash merge requiring the unchanged PR head succeeded as exact main `8700caf3e225a3d8a26d20c532d10aa403b5c6c6`.
+
+### Merge-head gates and resume point
+
+On the exact merge head, repository safety `47533654291`, architecture debt `47533654362`, Stage D `47533654360`, Stage F `47533654368`, and change safety `47533654299` all completed **success**. Change-safety job `145716203715` passed the affected regression/canonical suite and merge-head exact Gunicorn bootstrap smoke. Refactor job `145716204712` also completed **success**, including the merge-head exact Gunicorn startup smoke.
+
+Runtime/deployment job `145716580511` in run `47533654363` remained in progress at 2026-12-05 09:02 CST, specifically at `Allow Railway deployment to settle`. Exact-head Splendid acceptance, read-only runtime capture, governed evidence build and artifact upload had not started. Do not call PR #330 deployed/accepted until this exact job is resumed and step 5 proves Splendid is serving `8700caf3...`. Do not launch a duplicate workflow or capture.
+
+### Preservation boundary
+
+The merge adds only an unregistered explicit-sandbox coordinator and prior-sandbox-envelope reader. No production writer was registered or activated. No Clean pause/stop, broker call, order action, state/history edit, credential/volume/runner/halt/auto-deploy change, cost claim, reconciliation claim or new deadline occurred. The Dec 1 #325 failure and preservation-first Clean export/restore/reconciliation plan remain controlling.
