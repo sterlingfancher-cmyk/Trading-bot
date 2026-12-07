@@ -6177,3 +6177,34 @@ Overall result: **FAILED — 0/5 fully accepted; 2 partial safety/evidence outco
 ### Immediate blocker and next executable action
 
 The next action requires operator/provider access not available through public endpoints: full Clean `/data` backup plus masked Railway inventory/cost, and private Alpaca read-only order/account state. Until that package exists, do not stop Clean, disable auto-deploy, rotate credentials, clear the halt, change balances, or claim consolidation. Continue stabilization under the existing cadence; no new deadline is substituted for the failed Dec 1 review.
+
+
+## 2026-12-07 — Issue #84 PR #330 settled acceptance complete
+
+### Objective and exact result
+
+Close the single unfinished PR #330 acceptance item by resuming the existing exact merge-head workflow rather than launching another capture or beginning a second code seam. Current main remained `8700caf3e225a3d8a26d20c532d10aa403b5c6c6`.
+
+Refactor/runtime run `47533654363` is complete **success**. Runtime job `145716580511` passed every step: settle delay, exact-head Splendid deployment acceptance, read-only runtime capture, governed post-start evidence build, summary, artifact upload and status publication. This completes PR #330's merge/deploy/settled acceptance. The merged code remains explicit-sandbox-only and unregistered; acceptance does not activate a production writer.
+
+Artifact `15938995884`, `runtime-research-snapshot`, is bound to exact main and has connector digest `sha256:f892fa007e147a4df7f0023bb68aa65c5c694ada4c010b863b664e10e3ddff25`. The 2026-12-05 09:05:26 CST snapshot is **PASS**:
+
+- Splendid 13/13 reachable; listener/application ready; no failed endpoints or classification failures.
+- Sentinel PASS/quiet on exact commit `8700caf3...`; no incidents or collection errors.
+- Self-check PASS; account internally flat; equity `13199.09`.
+- Fresh-day baseline PASS; start/peak `13199.090579597703`; 0% drawdown; not halted.
+- Daily audit PASS; accounting OK; 0 coverage and 0 economic issues; market data, runner and risk PASS.
+- Canonical chain valid at 297 rows, 209 in the active epoch; digest `a3f37e0f870a40d827f214ce83f4b49735bc892f568e6df86b8de4a327f6801f`.
+- Governed v5 active/pass; latest receipt `508984f4031740d490bcab285ce0aedc` matches row 297 and records the Dec 4 full exit. Historical superseded recovery-lineage failures remain preserved and non-applicable.
+
+The governed evidence bundle passed every check: accounting reconciliation, chain forward progress, daily-audit safety, exact epoch, exact preappend recovery, active restart, exact latest receipt, preserved baseline/evidence, risk-halt release and validation-hold release. Evidence SHA-256 is `f1f7c5fc53d8cae42b7a6225009f6b3c0945d3dcec56e69f83d7f22b20605010`; decision SHA-256 is `2d7442aa5cb991fb0e415362fa5b0fc4a26386adb7472a8388bada199676339c`.
+
+### Decision boundary and next executable step
+
+The decision contract is `active_pending_forward_observations`, with only `post_start_forward_observations` remaining. It explicitly records `production_authority=false` and that the builder performed no activation. Do not reinterpret settled acceptance as production writer authorization.
+
+PR #330 is complete. The next Issue #84 run may select the smallest still-missing isolated proof behind this accepted coordinator—prefer complete long/short partial/final lifecycle plus interruption/rollback coverage on disposable storage—after checking current main and active PRs. Production registration remains a separately reviewed and gated future decision.
+
+### #325 preservation
+
+No Clean runtime or broker evidence changed. No Clean pause/stop, broker call, order action, credential/volume/runner/halt/auto-deploy change, cost claim, reconciliation claim, state rewrite, profitability claim or replacement deadline occurred. The Dec 1 milestone failure and preservation-first Clean export/restore/reconciliation plan remain controlling.
