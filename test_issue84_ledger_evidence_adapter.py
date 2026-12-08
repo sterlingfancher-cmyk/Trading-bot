@@ -48,17 +48,24 @@ def _coordinator_fixture(tmp_path):
         current_state=state,
         executions=(_intended_execution(event="entry", price=100.0),),
     )
-    coordinator = SandboxLedgerStateCoordinator(
-        writer=SandboxLedgerIntentWriter(ledger_path, sandbox_io_enabled=True),
+    return _open_coordinator(tmp_path), intent
+
+
+def _open_coordinator(tmp_path):
+    return SandboxLedgerStateCoordinator(
+        writer=SandboxLedgerIntentWriter(
+            tmp_path / "ledger.jsonl", sandbox_io_enabled=True
+        ),
         intent_journal=SandboxAppendIntentJournal(
             tmp_path / "append-intent-journal.json", sandbox_io_enabled=True
         ),
         transaction_journal=SandboxTransactionJournal(
             tmp_path / "transaction-journal.json", sandbox_io_enabled=True
         ),
-        store=store,
+        store=CanonicalStateStore(
+            tmp_path / "canonical-state.json", sandbox_io_enabled=True
+        ),
     )
-    return coordinator, intent
 
 
 def _canonical_json(value):
@@ -340,26 +347,31 @@ def test_durable_intent_writer_appends_exact_identity_and_restarts_idempotently(
     assert path.read_bytes() == settled
 
 
-def _execute_coordinator(coordinator, intent):
-    return coordinator.execute(
-        intent,
-        protected_marks=(
+def _execute_coordinator(
+    coordinator, intent, *, transaction_id="transaction-84", mark=101.0
+):
+    marks = ()
+    if mark is not None:
+        marks = (
             ProtectedMarkSnapshot(
                 symbol="SPY",
-                price=101.0,
+                price=mark,
                 source="protected-test-mark",
                 fresh=True,
                 plausible=True,
                 observed_at="2026-10-10 09:00:30 CDT",
             ),
-        ),
+        )
+    return coordinator.execute(
+        intent,
+        protected_marks=marks,
         risk_date="2026-10-10",
         risk_limits=RiskLimits(
             max_daily_loss_fraction=0.03,
             max_intraday_drawdown_fraction=0.03,
             hard_realized_loss_fraction=0.02,
         ),
-        transaction_id="transaction-84",
+        transaction_id=transaction_id,
         recorded_at="2026-10-10 09:00:30 CDT",
         created_at="2026-10-10 09:00:31 CDT",
     )
@@ -459,6 +471,118 @@ def test_sandbox_coordinator_serializes_competing_retries(tmp_path):
         epoch_id="stable-paper-v5-test"
     ).total_rows == 2
     assert coordinator.store.read_sandbox().revision == 8
+
+
+@pytest.mark.parametrize(
+    ("side", "partial_price", "final_price"),
+    [("long", 110.0, 105.0), ("short", 90.0, 95.0)],
+)
+def test_sandbox_coordinator_recovers_complete_lifecycle(
+    tmp_path, monkeypatch, side, partial_price, final_price
+):
+    # An archived row provides a nonempty prefix, but is outside this epoch.
+    ledger_path = tmp_path / "ledger.jsonl"
+    _write(ledger_path, (_row("", "archived-1", "entry", epoch="archived"),))
+    original_prefix = ledger_path.read_bytes()
+    coordinator = _open_coordinator(tmp_path)
+    coordinator.store.commit_sandbox(_state(total_rows=1, epoch_rows=0))
+    adapter = CanonicalLedgerEvidenceAdapter(ledger_path)
+
+    def prepare_fill(sequence, event, quantity, price):
+        return adapter.prepare_intent(
+            previous=adapter.observe(epoch_id="stable-paper-v5-test"),
+            current_state=coordinator.store.read_sandbox(),
+            executions=(
+                ExecutionSnapshot(
+                    sequence=sequence,
+                    symbol="SPY",
+                    event=event,
+                    side=side,
+                    quantity=quantity,
+                    price=price,
+                    timestamp="2026-10-10 09:00:00 CDT",
+                    execution_id=f"fill-{sequence}",
+                ),
+            ),
+        )
+
+    entry = prepare_fill(2, "entry", 3.0, 100.0)
+    receipt = _execute_coordinator(
+        coordinator, entry, transaction_id="entry", mark=100.0
+    )
+    entry_bytes = ledger_path.read_bytes()
+    state = coordinator.store.read_sandbox().snapshot()
+    assert receipt.execution_ids == ("fill-2",)
+    assert state.portfolio.positions[0].side == side
+    assert state.portfolio.positions[0].quantity == 3.0
+    assert state.portfolio.cash == pytest.approx(700.0)
+    assert state.portfolio.equity == pytest.approx(1_000.0)
+
+    partial = prepare_fill(3, "exit", 1.0, partial_price)
+    real_commit = coordinator.store.commit_sandbox
+
+    def lose_acknowledgement(envelope):
+        real_commit(envelope)
+        raise RuntimeError("simulated interruption after state replacement")
+
+    monkeypatch.setattr(coordinator.store, "commit_sandbox", lose_acknowledgement)
+    with pytest.raises(RuntimeError, match="after state replacement"):
+        _execute_coordinator(
+            coordinator, partial, transaction_id="partial", mark=partial_price
+        )
+
+    assert coordinator.transaction_journal.read_sandbox().phase == "ledger_settled"
+    persisted = coordinator.store.read_sandbox()
+    assert persisted.revision == 9
+    partial_bytes = ledger_path.read_bytes()
+    partial_state_bytes = coordinator.store.path.read_bytes()
+    state = persisted.snapshot()
+    assert state.portfolio.positions[0].quantity == 2.0
+    assert state.portfolio.cash == pytest.approx(810.0)
+    assert state.portfolio.realized_total == pytest.approx(10.0)
+    assert state.portfolio.unrealized_pnl == pytest.approx(20.0)
+    assert state.portfolio.equity == pytest.approx(1_030.0)
+
+    coordinator = _open_coordinator(tmp_path)
+    recovered = _execute_coordinator(
+        coordinator, partial, transaction_id="partial", mark=partial_price
+    )
+    assert recovered.execution_ids == ("fill-3",)
+    assert recovered.recovery_action == "already_committed"
+    assert recovered.state_revision == 9
+    assert coordinator.transaction_journal.read_sandbox().phase == "state_committed"
+    assert ledger_path.read_bytes() == partial_bytes
+    assert coordinator.store.path.read_bytes() == partial_state_bytes
+
+    final = prepare_fill(4, "exit", 2.0, final_price)
+    # A flat projection has no open positions requiring protected marks.
+    receipt = _execute_coordinator(
+        coordinator, final, transaction_id="final", mark=None
+    )
+    state = coordinator.store.read_sandbox().snapshot()
+    boundary = adapter.observe(epoch_id="stable-paper-v5-test")
+    assert receipt.execution_ids == ("fill-4",)
+    assert receipt.state_revision == 10
+    assert receipt.ledger_sha256 == boundary.ledger_sha256
+    assert (boundary.total_rows, boundary.epoch_rows) == (4, 3)
+    assert (state.execution_ledger_rows, state.execution_epoch_rows) == (4, 3)
+    assert state.execution_chain_valid is True
+    assert state.portfolio.positions == ()
+    assert state.portfolio.cash == pytest.approx(1_020.0)
+    assert state.portfolio.equity == pytest.approx(1_020.0)
+    assert state.portfolio.realized_total == pytest.approx(20.0)
+    assert state.portfolio.realized_today == pytest.approx(20.0)
+    assert state.portfolio.unrealized_pnl == pytest.approx(0.0)
+    assert entry_bytes.startswith(original_prefix)
+    assert partial_bytes.startswith(entry_bytes)
+    assert ledger_path.read_bytes().startswith(partial_bytes)
+    rows = [json.loads(line) for line in ledger_path.read_text().splitlines()]
+    assert [row["execution_id"] for row in rows] == [
+        "archived-1", "fill-2", "fill-3", "fill-4"
+    ]
+    assert [(row["side"], row["shares"]) for row in rows[1:]] == [
+        (side, 3.0), (side, 1.0), (side, 2.0)
+    ]
 
 
 def test_sandbox_coordinator_descriptor_has_no_runtime_authority():
