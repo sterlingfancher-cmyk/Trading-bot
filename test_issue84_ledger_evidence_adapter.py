@@ -420,6 +420,48 @@ def test_sandbox_coordinator_restart_is_byte_idempotent(tmp_path):
     assert restarted.store.path.read_bytes() == state_bytes
 
 
+def test_sandbox_coordinator_accepts_exact_payload_after_rollback_restore(tmp_path):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+    committed = _execute_coordinator(coordinator, intent)
+    baseline = coordinator.store.read_sandbox()
+    ledger_bytes = coordinator.writer.path.read_bytes()
+    canary_snapshot = replace(
+        baseline.snapshot(),
+        risk=replace(
+            baseline.snapshot().risk,
+            halted=True,
+            halt_reason="sandbox rollback drill",
+        ),
+    )
+    canary = CanonicalStateStore.prepare(
+        snapshot=canary_snapshot,
+        revision=baseline.revision + 1,
+        created_at="2026-10-10 09:01:00 CDT",
+    )
+
+    rollback = coordinator.store.run_rollback_drill_sandbox(
+        tmp_path / "rollback-baseline.json",
+        canary_envelope=canary,
+        restored_created_at="2026-10-10 09:02:00 CDT",
+    )
+    restored = coordinator.store.read_sandbox()
+    assert rollback.restart_parity_passed is True
+    assert restored.revision == baseline.revision + 2
+    assert restored.payload_sha256 == baseline.payload_sha256
+    assert coordinator.writer.path.read_bytes() == ledger_bytes
+
+    restarted = _open_coordinator(tmp_path)
+    retried = _execute_coordinator(restarted, intent)
+
+    assert retried == replace(
+        committed,
+        state_revision=restored.revision,
+        recovery_action="already_committed",
+    )
+    assert restarted.store.read_sandbox() == restored
+    assert restarted.writer.path.read_bytes() == ledger_bytes
+
+
 def test_sandbox_coordinator_recovers_crash_after_ledger_append(
     tmp_path, monkeypatch
 ):
@@ -592,6 +634,7 @@ def test_sandbox_coordinator_descriptor_has_no_runtime_authority():
     assert descriptor["places_orders"] is False
     assert descriptor["ledger_before_state"] is True
     assert descriptor["restart_idempotent"] is True
+    assert descriptor["rollback_restored_payload_idempotent"] is True
     assert descriptor["production_writer_connected"] is False
 
 
