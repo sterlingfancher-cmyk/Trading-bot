@@ -1,3 +1,160 @@
+# Project Handoff — start here (December 10, 2026, Central)
+
+## 2026-12-10 Issue #84 — stale retry mutation repaired on PR #332
+
+PR #332 exact head `b74285708d8c6e36d3c88a12a35b4f8651538e6d`
+passed all four mandatory workflows (repository `48332710630`, architecture
+`48332710653`, Change Safety `48332710623`, refactor/runtime `48332710624`)
+including both exact Gunicorn smokes. Independent review then reproduced a
+pre-existing coordinator defect: after transactions A and B committed, a
+delayed retry of A failed only after replacing the active append-intent slot,
+so the next valid C was blocked despite unchanged ledger and StateStore.
+
+The same branch now checks the requested intent's exact StateStore payload and
+canonical ledger boundary under the coordinator lock before any journal write
+when the active slot belongs to another transaction. A stale retry therefore
+fails without changing either journal, the ledger or StateStore; same-ID
+recovery retains the reviewed path. The regression byte-compares all four
+durable artifacts across the rejected retry, then proves C commits once and an
+exact retry is idempotent. Seven affected invariant suites pass 164 tests plus
+36 subtests and `git diff --check` passes. Publish the two-file amendment to
+PR #332, re-review its exact diff, and require every exact-head workflow and
+Gunicorn smoke again before readiness/merge. No runtime registration,
+production writer, broker authority, strategy/risk change or deployment is
+included.
+
+Fresh Splendid read-only evidence at 09:02 CST remains on accepted main
+`065144194cc42b767addcf5bd3f6243a1db2ed03`, deployment
+`51d9c791-7bbb-4a76-938c-40ebeb867cb9`. Daily audit passes: accounting has
+zero coverage/economic issues across 219 rows; canonical ledger is chain-valid
+at 307 total / 219 current-epoch and state rows with exact parity; risk is
+unhalted; runner and market-data accounting pass. Internal simulation equity
+is $13,156.62 with $10,827.95 cash, $0 realized today, $4.80 unrealized, and
+open STX/RIOT/SNDK/BTDR positions. This is not Alpaca evidence.
+
+Daily feedback review checkpoint: reviewed through the prior closed execution
+`cea52ed8fcff4e76a1b77e2d59b4aabe` and the four newer exact entry IDs
+`9ec604c46eaa44708727f781e83a36c8`,
+`0380ef3d50e34cd99aefc2c9970f7ce1`,
+`6b3c4e3e61b0425fb333ed7eea94f121`, and
+`9eb48e57b8e641be81191bd2bd41cbfe`. These are open entries, not completed
+trades; no new completed lifecycle or supported performance finding exists.
+The attempted public shadow-AI status routes returned 404, so observations for
+all four entries are explicitly missing/unmatched rather than inferred from
+collection counts. Actionable hypothesis: exact AI outcome binding remains a
+retrieval/integrity gap, not a strategy result; disposition **blocked** pending
+the correct read-only evidence route and eventual exit IDs. Next action remains
+finish the active PR #332 gate cycle, then perform the bounded journal/AI join.
+The Dec 1 milestone remains failed, now 9 days past due; #324/#325 broker,
+Clean restore and cost gates are unchanged.
+
+# Project Handoff — start here (December 9, 2026, Central)
+
+## 2026-12-09 Issue #84 — settled merge acceptance; rollback-restored retry proof in review
+
+Splendid settled on exact main `065144194cc42b767addcf5bd3f6243a1db2ed03`
+and deployment `51d9c791-7bbb-4a76-938c-40ebeb867cb9`. Read-only evidence at
+09:03-09:06 CST showed bootstrap `ready`, accounting coverage complete with
+zero coverage/economic issues, canonical chain valid, 303 total / 215 current
+epoch and state rows with exact parity, risk unhalted, runner enabled and
+successful, market-data accounting complete, and a flat account at $13,151.82.
+The canonical ledger's latest committed execution was
+`cea52ed8fcff4e76a1b77e2d59b4aabe` at 2026-12-08 14:16:00 CST. This accepts
+the merged code on Splendid; it is internal simulation evidence only, not
+Alpaca broker evidence. No endpoint, service, runner, state, credential or
+broker control was changed.
+
+Branch `fix/issue84-rollback-restored-idempotence-20261209` implements the
+smallest remaining sandbox fallback proof. A terminal coordinator retry now
+accepts an exact already-committed payload restored under a later monotonic
+StateStore revision while still requiring the exact ledger digest/row boundary,
+payload digest, intent binding and execution IDs. A new regression commits one
+ledger/state transaction, runs the typed archive/canary/restore drill, proves
+the canonical ledger is byte-unchanged and the restored payload/restart parity
+are exact, then retries through a new coordinator without another ledger or
+state write. Production writer registration, order authority, strategy, risk
+thresholds and runtime composition remain absent. Focused validation passed
+163 tests plus 36 subtests; `git diff --check` passed. Exact head/PR and required
+CI are the next checkpoint after commit; do not merge or deploy before every
+exact-head gate passes.
+
+Daily feedback review checkpoint: reviewed authoritative ledger evidence
+through execution `cea52ed8fcff4e76a1b77e2d59b4aabe` (2026-12-08 14:16 CST).
+The ledger advanced by two rows from the prior reviewed boundary (301/213 to
+303/215) and is flat/parity-clean, but the compact read-only surfaces did not
+expose both rows' exact entry/exit lifecycle binding or any matched shadow-AI
+observation. Those two rows and their AI observations are explicitly
+missing/unmatched for performance review; no new supported performance finding
+is claimed. The actionable hypothesis remains that an exact journal/AI join
+will classify the pair without changing strategy; disposition **blocked** on
+the two row payloads plus matching AI cycle/candidate/outcome IDs, next action
+is a bounded read-only join after the active rollback proof. The missed Dec 1
+review remains failed and is now 8 days past due; #325 gates are unchanged.
+
+# Project Handoff — start here (December 8, 2026, Central)
+
+## 2026-12-08 Issue #84 — full sandbox lifecycle/restart proof merged; settled runtime still loading
+
+PR #331 was independently reviewed in place rather than duplicated. Its exact
+head `9e69549fe52daf2b3b9e9eceeb391f568be674cd` adds one test-only long/short
+lifecycle proof on the accepted #330 coordinator: entry, partial exit and final
+exit are separate durable transactions; interruption occurs after StateStore
+replacement but before the transaction journal acknowledges completion; a new
+coordinator then retries the identical intent byte-idempotently. The proof
+checks exact execution IDs and quantities, immutable ledger prefix and valid
+chain, no second state revision/write, projected cash/equity/realized and
+unrealized P/L, and final flatness for both sides. No runtime registration,
+production writer, broker/order authority, strategy, risk or configuration
+change was added.
+
+Independent focused validation passed 102 tests. The exact PR head passed all
+four required workflows: repository `48067018590`, architecture
+`48067018804`, Change Safety `48067018715`, and refactor/runtime
+`48067018579`; the impact-aware/canonical suites and both exact Gunicorn smokes
+passed. PR #331 was made ready and squash-merged as exact main
+`065144194cc42b767addcf5bd3f6243a1db2ed03`. At the checkpoint, GitHub exposed
+no push workflow runs for that merge head; do not claim merge-head CI.
+
+Railway read-only inventory now independently confirms both projects are bound
+to repo `sterlingfancher-cmyk/Trading-bot`, branch `main`, with one replica in
+`us-west2`, no staged changes and separate persistent volumes. Clean is
+`dazzling-dedication` / `Clean` / `Trading-bot`, service
+`8908449b-3051-4ce1-a265-93626950ea83`, 5 GB volume
+`fad31ab5-a2e3-4ea3-a9eb-6d66916343bf` at `/data`; variable names show an
+Alpaca endpoint/key pair, `AUTO_TRADING`, `REQUIRE_CONFIRM`, `RUN_KEY` and
+`STATE_DIR` are present, but no values were read. Splendid is
+`splendid-creativity` / `production` / `web`, service
+`e2c3c5df-5b06-4aec-b0a0-25110b13e641`, separate 5 GB volume
+`2cb20b10-5ce8-4e4c-ad60-57612a28b036` at `/app/data`; its reported variable
+names contain only shadow-AI metadata and no broker key names. This strengthens
+the current dependency/account boundary but does not attribute historical
+Alpaca orders or prove that no external key client exists.
+
+Main auto-deployed to both services without an operator action. Clean deployment
+`b6c8e7d0-a8bc-4ff6-8c06-674eabeed729` and Splendid deployment
+`51d9c791-7bbb-4a76-938c-40ebeb867cb9` both reached Railway `SUCCESS` at exact
+commit `0651441...` and retain provider rollback. Splendid Gunicorn booted and
+listened on port 8080. Public read-only `/bootstrap-status` advanced from
+legacy import to `runtime_worker_registration`, with the pre-WSGI risk guard
+passing and `places_orders=false`, but remained `loading` after 239 seconds and
+reported slow active registration. Therefore deployment success is recorded,
+but settled Splendid endpoint acceptance is **not** claimed. Clean runtime
+health was not independently accepted; its deploy log tail was dominated by
+yfinance/pandas deprecation warnings. No service, volume, variable, runner,
+halt, credential, history or broker state was changed.
+
+Next executable step: resume settled read-only Splendid acceptance for exact
+main `0651441...`; if startup completes, capture deployment identity, status,
+audit, accounting, canonical-ledger parity, risk/runner/market-data and latest
+receipt without calling `/paper/run`. If registration remains stuck, record the
+exact phase/log evidence and open a bounded runtime-startup repair before the
+next architecture proof. Once settled, roadmap #328's next isolated engineering
+step is the smallest sandbox rollback/parity rehearsal: prove fallback preserves
+the canonical ledger and reconciles restored StateStore state, without
+registering a production writer. Broker reconciliation and Clean retirement
+remain separately blocked; no production writer activation or Clean stop is
+authorized.
+
 # Project Handoff — start here (December 1, 2026, Central)
 
 Repository: sterlingfancher-cmyk/Trading-bot. Owner: primary engineering agent. Read the live [roadmap #328](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/328), current main and open PRs before starting. This section supersedes dated instructions below. Do not reset the missed December 1 deadline or treat scheduled runs as completed engineering.
