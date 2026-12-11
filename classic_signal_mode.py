@@ -20,6 +20,8 @@ import os
 import time
 from typing import Any, Dict, List, Tuple
 
+from us_holidays import scheduled_equity_close
+
 VERSION = "classic-signal-hard-gate-2026-05-11"
 
 CACHE_TTL_SECONDS = float(os.environ.get("CLASSIC_SIGNAL_CACHE_TTL_SECONDS", "900"))
@@ -200,9 +202,9 @@ def _market_clock(module: Any) -> Dict[str, Any]:
     try:
         now = module.now_local()
         open_dt = now.replace(hour=getattr(module, "REGULAR_OPEN_HOUR", 8), minute=getattr(module, "REGULAR_OPEN_MINUTE", 30), second=0, microsecond=0)
-        close_dt = now.replace(hour=getattr(module, "REGULAR_CLOSE_HOUR", 15), minute=getattr(module, "REGULAR_CLOSE_MINUTE", 0), second=0, microsecond=0)
+        close_dt = scheduled_equity_close(now, getattr(module, "REGULAR_CLOSE_HOUR", 15), getattr(module, "REGULAR_CLOSE_MINUTE", 0))
         return {
-            "is_open": open_dt <= now <= close_dt,
+            "is_open": open_dt <= now < close_dt,
             "minutes_since_open": max(0.0, (now - open_dt).total_seconds() / 60.0),
             "minutes_to_close": max(0.0, (close_dt - now).total_seconds() / 60.0),
             "reason": "fallback_clock",

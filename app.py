@@ -8,7 +8,7 @@ import traceback
 
 import numpy as np
 import pytz
-from us_holidays import is_us_equity_holiday
+from us_holidays import is_us_equity_holiday, scheduled_equity_close
 import yfinance as yf
 from flask import Flask, jsonify, request, render_template_string
 
@@ -564,12 +564,7 @@ def market_clock():
         second=0,
         microsecond=0
     )
-    close_dt = now.replace(
-        hour=REGULAR_CLOSE_HOUR,
-        minute=REGULAR_CLOSE_MINUTE,
-        second=0,
-        microsecond=0
-    )
+    close_dt = scheduled_equity_close(now, REGULAR_CLOSE_HOUR, REGULAR_CLOSE_MINUTE)
 
     if is_us_equity_holiday(now):
         reason = "holiday"
@@ -2054,12 +2049,7 @@ def controlled_pullback_window_status(clock=None):
     clock = clock or market_clock()
     current = now_local()
     open_dt = regular_open_datetime(current)
-    close_dt = current.replace(
-        hour=REGULAR_CLOSE_HOUR,
-        minute=REGULAR_CLOSE_MINUTE,
-        second=0,
-        microsecond=0
-    )
+    close_dt = scheduled_equity_close(current, REGULAR_CLOSE_HOUR, REGULAR_CLOSE_MINUTE)
 
     minutes_since_open = max(0.0, (current - open_dt).total_seconds() / 60.0)
     minutes_to_close = max(0.0, (close_dt - current).total_seconds() / 60.0)
@@ -3345,12 +3335,7 @@ def minutes_to_regular_close(clock=None):
     clock = clock or market_clock()
     try:
         now = now_local()
-        close_dt = now.replace(
-            hour=REGULAR_CLOSE_HOUR,
-            minute=REGULAR_CLOSE_MINUTE,
-            second=0,
-            microsecond=0
-        )
+        close_dt = scheduled_equity_close(now, REGULAR_CLOSE_HOUR, REGULAR_CLOSE_MINUTE)
         return max(0.0, (close_dt - now).total_seconds() / 60.0)
     except Exception:
         return None
