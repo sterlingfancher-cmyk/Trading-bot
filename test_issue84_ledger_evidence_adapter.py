@@ -29,6 +29,7 @@ from trading.transaction_journal import (
     AppendIntentJournalRecord,
     SandboxAppendIntentJournal,
     SandboxTransactionJournal,
+    TransactionJournalInvariantError,
 )
 from trading.valuation import ProtectedMarkSnapshot
 
@@ -420,6 +421,132 @@ def test_sandbox_coordinator_restart_is_byte_idempotent(tmp_path):
     assert restarted.store.path.read_bytes() == state_bytes
 
 
+def test_sandbox_coordinator_accepts_exact_payload_after_rollback_restore(tmp_path):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+    committed = _execute_coordinator(coordinator, intent)
+    baseline = coordinator.store.read_sandbox()
+    ledger_bytes = coordinator.writer.path.read_bytes()
+    canary_snapshot = replace(
+        baseline.snapshot(),
+        risk=replace(
+            baseline.snapshot().risk,
+            halted=True,
+            halt_reason="sandbox rollback drill",
+        ),
+    )
+    canary = CanonicalStateStore.prepare(
+        snapshot=canary_snapshot,
+        revision=baseline.revision + 1,
+        created_at="2026-10-10 09:01:00 CDT",
+    )
+
+    rollback = coordinator.store.run_rollback_drill_sandbox(
+        tmp_path / "rollback-baseline.json",
+        canary_envelope=canary,
+        restored_created_at="2026-10-10 09:02:00 CDT",
+    )
+    restored = coordinator.store.read_sandbox()
+    assert rollback.restart_parity_passed is True
+    assert restored.revision == baseline.revision + 2
+    assert restored.payload_sha256 == baseline.payload_sha256
+    assert coordinator.writer.path.read_bytes() == ledger_bytes
+
+    restarted = _open_coordinator(tmp_path)
+    retried = _execute_coordinator(restarted, intent)
+
+    assert retried == replace(
+        committed,
+        state_revision=restored.revision,
+        recovery_action="already_committed",
+    )
+    assert restarted.store.read_sandbox() == restored
+    assert restarted.writer.path.read_bytes() == ledger_bytes
+
+
+def test_sandbox_coordinator_rejects_stale_retry_before_journal_mutation(tmp_path):
+    coordinator, first_intent = _coordinator_fixture(tmp_path)
+    _execute_coordinator(
+        coordinator,
+        first_intent,
+        transaction_id="transaction-a",
+        mark=100.0,
+    )
+    adapter = CanonicalLedgerEvidenceAdapter(coordinator.writer.path)
+
+    second_intent = adapter.prepare_intent(
+        previous=adapter.observe(epoch_id="stable-paper-v5-test"),
+        current_state=coordinator.store.read_sandbox(),
+        executions=(
+            _intended_execution(
+                sequence=3,
+                event="exit",
+                price=101.0,
+                execution_id="execution-3",
+            ),
+        ),
+    )
+    _execute_coordinator(
+        coordinator,
+        second_intent,
+        transaction_id="transaction-b",
+        mark=None,
+    )
+    durable_paths = (
+        coordinator.intent_journal.path,
+        coordinator.transaction_journal.path,
+        coordinator.writer.path,
+        coordinator.store.path,
+    )
+    before_stale_retry = {path: path.read_bytes() for path in durable_paths}
+
+    with pytest.raises(
+        TransactionJournalInvariantError,
+        match="intent boundary is no longer current",
+    ):
+        _execute_coordinator(
+            coordinator,
+            first_intent,
+            transaction_id="transaction-a",
+            mark=100.0,
+        )
+
+    assert {path: path.read_bytes() for path in durable_paths} == before_stale_retry
+
+    third_intent = adapter.prepare_intent(
+        previous=adapter.observe(epoch_id="stable-paper-v5-test"),
+        current_state=coordinator.store.read_sandbox(),
+        executions=(
+            _intended_execution(
+                sequence=4,
+                event="entry",
+                price=102.0,
+                execution_id="execution-4",
+            ),
+        ),
+    )
+    committed = _execute_coordinator(
+        coordinator,
+        third_intent,
+        transaction_id="transaction-c",
+        mark=102.0,
+    )
+    settled_ledger = coordinator.writer.path.read_bytes()
+    settled_state = coordinator.store.path.read_bytes()
+    retried = _execute_coordinator(
+        _open_coordinator(tmp_path),
+        third_intent,
+        transaction_id="transaction-c",
+        mark=102.0,
+    )
+
+    assert committed.execution_ids == ("execution-4",)
+    assert committed.state_revision == 10
+    assert retried == replace(committed, recovery_action="already_committed")
+    assert adapter.observe(epoch_id="stable-paper-v5-test").total_rows == 4
+    assert coordinator.writer.path.read_bytes() == settled_ledger
+    assert coordinator.store.path.read_bytes() == settled_state
+
+
 def test_sandbox_coordinator_recovers_crash_after_ledger_append(
     tmp_path, monkeypatch
 ):
@@ -592,6 +719,8 @@ def test_sandbox_coordinator_descriptor_has_no_runtime_authority():
     assert descriptor["places_orders"] is False
     assert descriptor["ledger_before_state"] is True
     assert descriptor["restart_idempotent"] is True
+    assert descriptor["rejects_stale_retry_before_journal_mutation"] is True
+    assert descriptor["rollback_restored_payload_idempotent"] is True
     assert descriptor["production_writer_connected"] is False
 
 

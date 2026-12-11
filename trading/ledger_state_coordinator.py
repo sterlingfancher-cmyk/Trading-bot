@@ -110,12 +110,30 @@ class SandboxLedgerStateCoordinator:
             raise TransactionJournalInvariantError("transaction_id is required")
         with self._lock, self._process_lock():
             current = self.store.read_sandbox()
+            adapter = CanonicalLedgerEvidenceAdapter(self.writer.path)
+            active_intent = (
+                self.intent_journal.read_sandbox()
+                if self.intent_journal.path.exists()
+                else None
+            )
+            if (
+                active_intent is None
+                or active_intent.transaction_id != normalized_id
+            ):
+                boundary = adapter.observe(epoch_id=intent.previous.epoch_id)
+                if (
+                    current.payload_sha256
+                    != intent.previous_state_payload_sha256
+                    or boundary != intent.previous
+                ):
+                    raise TransactionJournalInvariantError(
+                        "coordinator intent boundary is no longer current"
+                    )
             intent_record = self.intent_journal.begin(
                 intent,
                 transaction_id=normalized_id,
                 recorded_at=recorded_at,
             )
-            adapter = CanonicalLedgerEvidenceAdapter(self.writer.path)
 
             if self.transaction_journal.path.exists():
                 existing = self.transaction_journal.read_sandbox()
@@ -128,7 +146,7 @@ class SandboxLedgerStateCoordinator:
                         intent_record.phase != "append_bound"
                         or boundary.ledger_sha256 != existing.next_ledger_sha256
                         or boundary.total_rows != existing.next_total_rows
-                        or current.revision != existing.next_revision
+                        or current.revision < existing.next_revision
                         or current.payload_sha256 != existing.next_state_sha256
                         or existing.execution_ids
                         != tuple(row.execution_id for row in intent.executions)
@@ -216,6 +234,8 @@ class SandboxLedgerStateCoordinator:
                 "places_orders": cls.places_orders,
                 "single_process_transaction_lock": True,
                 "restart_idempotent": True,
+                "rejects_stale_retry_before_journal_mutation": True,
+                "rollback_restored_payload_idempotent": True,
                 "ledger_before_state": True,
                 "exact_next_revision": True,
                 "production_writer_connected": False,
