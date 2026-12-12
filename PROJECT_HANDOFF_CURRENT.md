@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 109725)
-Total output lines: 6487
+Warning: truncated output (original token count: 109741)
+Total output lines: 6488
 
 # Project Handoff — start here (December 12, 2026, Central)
 
@@ -63,7 +63,8 @@ flat at $13,094.56 equity and $13,094.556999 cash, $0 realized/unrealized today,
 risk unhalted, market data 108/108 classified, and the enabled runner recorded a
 healthy weekend skip. No new lifecycle exists, so the daily reviewed boundary
 and explicit missing/unmatched per-execution AI observations remain unchanged.
-Issue comments `7654066250` (#84) and `7654066458` (#325) record acceptance.
+Issue comments `7654066250` (#84), `7654076009` (#324), and `7654066458`
+(#325) record acceptance and the unchanged private-broker blocker.
 
 No production writer was registered or activated; no broker/state/history,
 strategy/risk/AI, credential, halt or Clean-stop action occurred. Resume roadmap
@@ -870,9 +871,7 @@ settled, and the 13/13 read-only capture passed. The governed evidence builder
 then failed closed only on
 `latest_execution_receipt_matches_ledger`. Artifact `11672363322` has ZIP
 SHA-256
-`80506c6a75cee535f65b45be0c6212f19f989b95e2e8f1bd8bbd2153a26b2e8c`.
-
-The exact captu…79725 tokens truncated…oves that revision had no scheduler, so deployment success cannot explain
+`80506c6a75cee535f65b…79741 tokens truncated…oves that revision had no scheduler, so deployment success cannot explain
    invocation.
 
 If unintended PAPER activity cannot be excluded, the safe operator-controlled
