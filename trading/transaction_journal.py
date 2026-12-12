@@ -29,7 +29,7 @@ from trading.state_store import CanonicalStateEnvelope, CanonicalStateStore
 from trading.transaction import CanonicalTransactionReceipt
 
 VERSION = "stable-paper-core-v3-transaction-journal-2026-10-14-v6"
-INTENT_JOURNAL_VERSION = "stable-paper-core-v3-append-intent-journal-2026-10-16-v1"
+INTENT_JOURNAL_VERSION = "stable-paper-core-v3-append-intent-journal-2026-12-12-v2"
 HANDOFF_VERSION = "stable-paper-core-v3-journal-handoff-2026-10-17-v1"
 AUTHORITY = "shadow_only"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -256,6 +256,7 @@ class AppendIntentJournalRecord:
     transaction_id: str
     phase: str
     intent_sha256: str
+    projection_input_sha256: str
     previous_state_sha256: str
     previous_total_rows: int
     previous_epoch_rows: int
@@ -304,6 +305,7 @@ class AppendIntentJournalRecord:
             )
         for name in (
             "intent_sha256",
+            "projection_input_sha256",
             "previous_state_sha256",
             "previous_ledger_sha256",
         ):
@@ -353,6 +355,7 @@ class AppendIntentJournalRecord:
             "transaction_id": self.transaction_id,
             "phase": self.phase,
             "intent_sha256": self.intent_sha256,
+            "projection_input_sha256": self.projection_input_sha256,
             "previous_state_sha256": self.previous_state_sha256,
             "previous_total_rows": self.previous_total_rows,
             "previous_epoch_rows": self.previous_epoch_rows,
@@ -380,6 +383,7 @@ class AppendIntentJournalRecord:
             transaction_id=raw.get("transaction_id"),
             phase=raw.get("phase"),
             intent_sha256=raw.get("intent_sha256"),
+            projection_input_sha256=raw.get("projection_input_sha256"),
             previous_state_sha256=raw.get("previous_state_sha256"),
             previous_total_rows=raw.get("previous_total_rows"),
             previous_epoch_rows=raw.get("previous_epoch_rows"),
@@ -993,6 +997,7 @@ class SandboxAppendIntentJournal:
         intent: LedgerAppendIntent,
         *,
         transaction_id: str,
+        projection_input_sha256: str,
         phase: str,
         created_at: str,
         updated_at: str,
@@ -1002,6 +1007,7 @@ class SandboxAppendIntentJournal:
             transaction_id=transaction_id,
             phase=phase,
             intent_sha256=intent.intent_sha256,
+            projection_input_sha256=projection_input_sha256,
             previous_state_sha256=intent.previous_state_payload_sha256,
             previous_total_rows=intent.previous.total_rows,
             previous_epoch_rows=intent.previous.epoch_rows,
@@ -1021,6 +1027,7 @@ class SandboxAppendIntentJournal:
         expected = SandboxAppendIntentJournal._record_for(
             intent,
             transaction_id=record.transaction_id,
+            projection_input_sha256=record.projection_input_sha256,
             phase=record.phase,
             created_at=record.created_at,
             updated_at=record.updated_at,
@@ -1071,6 +1078,7 @@ class SandboxAppendIntentJournal:
         intent: LedgerAppendIntent,
         *,
         transaction_id: str,
+        projection_input_sha256: str,
         recorded_at: str,
     ) -> AppendIntentJournalRecord:
         self._assert_sandbox()
@@ -1081,6 +1089,7 @@ class SandboxAppendIntentJournal:
         candidate = self._record_for(
             intent,
             transaction_id=transaction_id,
+            projection_input_sha256=projection_input_sha256,
             phase="intent_prepared",
             created_at=recorded_at,
             updated_at=recorded_at,
@@ -1090,6 +1099,13 @@ class SandboxAppendIntentJournal:
                 current = self._read_locked()
                 if current.transaction_id == candidate.transaction_id:
                     self._assert_bound(current, intent)
+                    if (
+                        current.projection_input_sha256
+                        != candidate.projection_input_sha256
+                    ):
+                        raise TransactionJournalInvariantError(
+                            "append intent projection inputs changed on retry"
+                        )
                     return current
                 if current.phase == "intent_prepared":
                     raise TransactionJournalInvariantError(
@@ -1284,6 +1300,7 @@ class SandboxAppendIntentJournal:
                 "production_write_enabled": cls.production_write_enabled,
                 "places_orders": cls.places_orders,
                 "persists_preappend_intent": True,
+                "binds_projection_inputs_before_append": True,
                 "binds_exact_settled_projection": True,
                 "preappend_abort": "exact_boundary_only_without_state_mutation",
                 "terminal_rollover": "immutable_digest_archive_before_reuse",
