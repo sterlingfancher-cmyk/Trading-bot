@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 109279)
-Total output lines: 6460
+Warning: truncated output (original token count: 109725)
+Total output lines: 6487
 
 # Project Handoff — start here (December 12, 2026, Central)
 
@@ -43,6 +43,33 @@ Next executable step: inspect all four exact-head runs and both Gunicorn jobs fo
 PR #334. Merge only after every mandatory gate and exact-diff review pass; then
 require merge-head gates and settled read-only Splendid acceptance. Do not
 activate a production writer or stop Clean under this work item.
+
+Settled follow-up at 09:15 CST: all four exact-head workflows passed at the
+unchanged PR head, including exact Gunicorn bootstrap job `150680183850` and
+startup job `150680184070`. PR #334 squash-merged as exact main
+`b40d4236205c54cd908cb70f4df2440719491bb4`; all four merge-head workflows
+also passed. Railway auto-deployed that exact main without operator action to
+Splendid `062d40ce-6f00-4443-8611-db3278ebbd71` and Clean
+`0010200d-02c6-4585-aabe-b7cba684046b`, both SUCCESS/online.
+
+Splendid settled after 152.806 seconds of runtime registration. Read-only
+bootstrap was ready/delegating with `places_orders=false`; self-check passed all
+10 checked components; compact daily audit passed 11/0/0. Accounting remained
+complete at 225 parsed rows with zero coverage/economic issues. Canonical parity
+remained exact at 313 total / 225 current-epoch / 225 state rows, digest
+`89f4018e3b49335195930e2bb257d42f11f947d5e7048717f9034a819a2dee57`,
+last execution `80ca977de6ea41739f59aaa196b100aa`. The internal simulation was
+flat at $13,094.56 equity and $13,094.556999 cash, $0 realized/unrealized today,
+risk unhalted, market data 108/108 classified, and the enabled runner recorded a
+healthy weekend skip. No new lifecycle exists, so the daily reviewed boundary
+and explicit missing/unmatched per-execution AI observations remain unchanged.
+Issue comments `7654066250` (#84) and `7654066458` (#325) record acceptance.
+
+No production writer was registered or activated; no broker/state/history,
+strategy/risk/AI, credential, halt or Clean-stop action occurred. Resume roadmap
+#328's isolated comparison/rollback work behind the unregistered contract.
+Private broker evidence still gates ownership reconciliation and Clean
+retirement; the missed December 1 milestone remains failed.
 
 ## 2026-12-11 Issue #84 — PR #332 merged; settled acceptance in progress
 
@@ -845,35 +872,7 @@ then failed closed only on
 SHA-256
 `80506c6a75cee535f65b45be0c6212f19f989b95e2e8f1bd8bbd2153a26b2e8c`.
 
-The exact capture proves the canonical ledger and receipt agree at row 110,
-including execution id `37e06d4bb5654a1a8d19cf12a0379686`; chain,
-state projection and accounting are clean, the account is flat, governed v5 is
-active/pass and risk is not halted. The false negative is a bounded vocabulary
-drift: the builder accepts only `entry` and the nonexistent generic `exit`,
-while the reviewed coordinator emits `entry`, `partial_exit`, `full_exit`,
-`market_surge_deployment` and `market_surge_queue`. The active repair is
-`fix/issue84-post-start-tail-acceptance`: admit exactly those five installed
-coordinator operations while retaining exact row-count, execution-id, intent,
-chain, parity, accounting and governance checks. Unknown operations still fail
-closed. No execution, halt clear, state/history rewrite, risk-limit change,
-live enablement or AI authority is involved.
-
-## 2026-10-10 Issue #84 — canonical ledger evidence adapter — IN PROGRESS
-
-Fresh read-only Splendid evidence on exact deployed main
-`8e24cf50b376c76cc97664eec682b10ce54e4b81` is clean: 13/13 endpoints are
-reachable, self-check and daily audit pass, sentinel is quiet/pass with zero
-incidents, governed v5 is active/pass, and risk is not halted. The account is
-flat at cash/equity approximately `13777.52048 / 13777.52`. The canonical
-ledger advanced through ordinary governed lifecycle activity to 110 rows / 22
-current-v5 rows, digest
-`bf7bf548ddf0562e015e32d60f52b5a7839792b3bac756b111d52029c22b2d4a`,
-with a valid chain, exact state-projection parity, zero missing rows and clean
-accounting. Performance V1 remains running; V2, ablation and regime are
-not-run, so Issue #202 / `hold_10d` remain frozen.
-
-The active branch is `fix/issue84-cutover-commit-activation`. The demonstrated
-architecture gap is that the…79279 tokens truncated…oves that revision had no scheduler, so deployment success cannot explain
+The exact captu…79725 tokens truncated…oves that revision had no scheduler, so deployment success cannot explain
    invocation.
 
 If unintended PAPER activity cannot be excluded, the safe operator-controlled
