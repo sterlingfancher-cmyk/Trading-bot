@@ -9,6 +9,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 import fcntl
+from hashlib import sha256
+import json
 from pathlib import Path
 import threading
 from types import MappingProxyType
@@ -17,7 +19,7 @@ from typing import Any, Iterable, Mapping
 from trading.ledger import CanonicalLedgerEvidenceAdapter, LedgerAppendIntent
 from trading.ledger_writer import SandboxLedgerIntentWriter
 from trading.risk import RiskLimits
-from trading.state_store import CanonicalStateStore
+from trading.state_store import CanonicalStateEnvelope, CanonicalStateStore
 from trading.transaction_journal import (
     SandboxAppendIntentJournal,
     SandboxTransactionJournal,
@@ -26,7 +28,49 @@ from trading.transaction_journal import (
 from trading.valuation import ProtectedMarkSnapshot
 
 
-VERSION = "stable-paper-core-v3-sandbox-ledger-state-coordinator-2026-12-04-v1"
+VERSION = "stable-paper-core-v3-sandbox-ledger-state-coordinator-2026-12-12-v2"
+
+
+def _projection_input_sha256(
+    *,
+    projection_state: CanonicalStateEnvelope,
+    protected_marks: tuple[ProtectedMarkSnapshot, ...],
+    risk_date: str,
+    risk_limits: RiskLimits,
+    created_at: str,
+) -> str:
+    payload = {
+        "state_payload_sha256": projection_state.payload_sha256,
+        "state_revision": projection_state.revision,
+        "protected_marks": [
+            {
+                "symbol": mark.symbol,
+                "price": mark.price,
+                "source": mark.source,
+                "fresh": mark.fresh,
+                "plausible": mark.plausible,
+                "observed_at": mark.observed_at,
+            }
+            for mark in protected_marks
+        ],
+        "risk_date": str(risk_date or ""),
+        "risk_limits": {
+            "max_daily_loss_fraction": risk_limits.max_daily_loss_fraction,
+            "max_intraday_drawdown_fraction": (
+                risk_limits.max_intraday_drawdown_fraction
+            ),
+            "hard_realized_loss_fraction": risk_limits.hard_realized_loss_fraction,
+        },
+        "created_at": str(created_at or ""),
+    }
+    encoded = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    return sha256(encoded).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -108,6 +152,7 @@ class SandboxLedgerStateCoordinator:
         normalized_id = str(transaction_id or "").strip()
         if not normalized_id:
             raise TransactionJournalInvariantError("transaction_id is required")
+        marks = tuple(protected_marks)
         with self._lock, self._process_lock():
             current = self.store.read_sandbox()
             adapter = CanonicalLedgerEvidenceAdapter(self.writer.path)
@@ -129,18 +174,53 @@ class SandboxLedgerStateCoordinator:
                     raise TransactionJournalInvariantError(
                         "coordinator intent boundary is no longer current"
                     )
+            existing = (
+                self.transaction_journal.read_sandbox()
+                if self.transaction_journal.path.exists()
+                else None
+            )
+            terminal_retry = bool(
+                existing is not None
+                and existing.transaction_id == normalized_id
+                and existing.phase == "state_committed"
+            )
+            if terminal_retry:
+                if (
+                    active_intent is None
+                    or active_intent.transaction_id != normalized_id
+                ):
+                    raise TransactionJournalInvariantError(
+                        "terminal transaction is missing its append intent binding"
+                    )
+                projection_input_sha256 = active_intent.projection_input_sha256
+                projection_state = current
+            else:
+                projection_state = current
+                if current.payload_sha256 != intent.previous_state_payload_sha256:
+                    projection_state = self.store.read_backup_sandbox()
+                    if (
+                        projection_state.payload_sha256
+                        != intent.previous_state_payload_sha256
+                    ):
+                        raise TransactionJournalInvariantError(
+                            "StateStore backup does not match the durable intent boundary"
+                        )
+                projection_input_sha256 = _projection_input_sha256(
+                    projection_state=projection_state,
+                    protected_marks=marks,
+                    risk_date=risk_date,
+                    risk_limits=risk_limits,
+                    created_at=created_at,
+                )
             intent_record = self.intent_journal.begin(
                 intent,
                 transaction_id=normalized_id,
+                projection_input_sha256=projection_input_sha256,
                 recorded_at=recorded_at,
             )
 
-            if self.transaction_journal.path.exists():
-                existing = self.transaction_journal.read_sandbox()
-                if (
-                    existing.transaction_id == normalized_id
-                    and existing.phase == "state_committed"
-                ):
+            if existing is not None:
+                if terminal_retry:
                     boundary = adapter.observe(epoch_id=intent.previous.epoch_id)
                     if (
                         intent_record.phase != "append_bound"
@@ -164,16 +244,6 @@ class SandboxLedgerStateCoordinator:
                         recovery_action="already_committed",
                     )
 
-            projection_state = current
-            if current.payload_sha256 != intent.previous_state_payload_sha256:
-                projection_state = self.store.read_backup_sandbox()
-                if (
-                    projection_state.payload_sha256
-                    != intent.previous_state_payload_sha256
-                ):
-                    raise TransactionJournalInvariantError(
-                        "StateStore backup does not match the durable intent boundary"
-                    )
             if intent_record.phase == "intent_prepared":
                 self.writer.append_intent(intent, intent_record, projection_state)
             elif intent_record.phase != "append_bound":
@@ -184,7 +254,7 @@ class SandboxLedgerStateCoordinator:
             projection = adapter.prepare_intent_projection(
                 intent=intent,
                 current_state=projection_state,
-                protected_marks=tuple(protected_marks),
+                protected_marks=marks,
                 risk_date=risk_date,
                 risk_limits=risk_limits,
                 created_at=created_at,
@@ -234,6 +304,7 @@ class SandboxLedgerStateCoordinator:
                 "places_orders": cls.places_orders,
                 "single_process_transaction_lock": True,
                 "restart_idempotent": True,
+                "projection_inputs_bound_before_append": True,
                 "rejects_stale_retry_before_journal_mutation": True,
                 "rollback_restored_payload_idempotent": True,
                 "ledger_before_state": True,

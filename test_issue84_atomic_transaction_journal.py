@@ -795,6 +795,7 @@ def test_append_intent_journal_persists_and_binds_exact_projection(tmp_path):
 
     prepared = journal.begin(
         intent,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )
@@ -808,6 +809,7 @@ def test_append_intent_journal_persists_and_binds_exact_projection(tmp_path):
         path, sandbox_io_enabled=True
     ).begin(
         intent,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     ) == prepared
@@ -838,6 +840,7 @@ def test_append_intent_journal_aborts_only_at_exact_previous_boundary(tmp_path):
     current = _current()
     journal.begin(
         intent,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )
@@ -889,9 +892,11 @@ def test_append_intent_journal_rejects_identity_substitution_and_active_owner(
     intent = _intent()
     journal.begin(
         intent,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )
+    prepared_bytes = path.read_bytes()
     other = LedgerAppendIntent(
         previous=intent.previous,
         previous_state_payload_sha256=intent.previous_state_payload_sha256,
@@ -912,12 +917,25 @@ def test_append_intent_journal_rejects_identity_substitution_and_active_owner(
     with pytest.raises(TransactionJournalInvariantError, match="not bound"):
         journal.begin(
             other,
+            projection_input_sha256="1" * 64,
             transaction_id="transaction-89",
             recorded_at="2026-10-01 08:00:59 CDT",
         )
+    with pytest.raises(
+        TransactionJournalInvariantError,
+        match="projection inputs changed on retry",
+    ):
+        journal.begin(
+            intent,
+            projection_input_sha256="2" * 64,
+            transaction_id="transaction-89",
+            recorded_at="2026-10-01 08:00:59 CDT",
+        )
+    assert path.read_bytes() == prepared_bytes
     with pytest.raises(TransactionJournalInvariantError, match="already owns"):
         journal.begin(
             other,
+            projection_input_sha256="1" * 64,
             transaction_id="transaction-other",
             recorded_at="2026-10-01 08:00:59 CDT",
         )
@@ -929,6 +947,7 @@ def test_append_intent_terminal_rollover_archives_immutable_receipt(tmp_path):
     first = _intent()
     journal.begin(
         first,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )
@@ -963,6 +982,7 @@ def test_append_intent_terminal_rollover_archives_immutable_receipt(tmp_path):
 
     active = journal.begin(
         other,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-90",
         recorded_at="2026-10-01 08:02:01 CDT",
     )
@@ -983,6 +1003,7 @@ def test_append_intent_bind_and_abort_are_process_serialized(tmp_path):
     intent = _intent()
     journal.begin(
         intent,
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )
@@ -1020,6 +1041,7 @@ def test_append_intent_journal_rejects_record_tampering(tmp_path):
     journal = SandboxAppendIntentJournal(path, sandbox_io_enabled=True)
     journal.begin(
         _intent(),
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )
@@ -1040,6 +1062,7 @@ def test_append_intent_journal_declares_recoverable_handoff_and_no_authority(
     assert descriptor["production_write_enabled"] is False
     assert descriptor["places_orders"] is False
     assert descriptor["persists_preappend_intent"] is True
+    assert descriptor["binds_projection_inputs_before_append"] is True
     assert descriptor["binds_exact_settled_projection"] is True
     assert descriptor["transaction_journal_handoff_ready"] is True
     assert descriptor["handoff_recovery"] == "idempotent_stepwise_retry"
@@ -1049,6 +1072,7 @@ def test_append_intent_journal_declares_recoverable_handoff_and_no_authority(
     with pytest.raises(PermissionError):
         SandboxAppendIntentJournal(tmp_path / "intent.json").begin(
             _intent(),
+            projection_input_sha256="1" * 64,
             transaction_id="transaction-89",
             recorded_at="2026-10-01 08:00:59 CDT",
         )
@@ -1065,6 +1089,7 @@ def _handoff_journals(tmp_path):
     )
     intent_journal.begin(
         _intent(),
+        projection_input_sha256="1" * 64,
         transaction_id="transaction-89",
         recorded_at="2026-10-01 08:00:59 CDT",
     )

@@ -300,6 +300,7 @@ def _intent_record(intent, *, transaction_id="transaction-84"):
         transaction_id=transaction_id,
         phase="intent_prepared",
         intent_sha256=intent.intent_sha256,
+        projection_input_sha256="1" * 64,
         previous_state_sha256=intent.previous_state_payload_sha256,
         previous_total_rows=intent.previous.total_rows,
         previous_epoch_rows=intent.previous.epoch_rows,
@@ -570,6 +571,33 @@ def test_sandbox_coordinator_recovers_crash_after_ledger_append(
     assert recovered.recovery_action == "state_commit_replayed"
 
 
+def test_sandbox_coordinator_rejects_changed_projection_inputs_after_append_crash(
+    tmp_path, monkeypatch
+):
+    coordinator, intent = _coordinator_fixture(tmp_path)
+
+    def crash(*args, **kwargs):
+        raise RuntimeError("simulated crash after ledger append")
+
+    monkeypatch.setattr(coordinator.intent_journal, "handoff_projection", crash)
+    with pytest.raises(RuntimeError, match="simulated crash"):
+        _execute_coordinator(coordinator, intent, mark=101.0)
+
+    durable_paths = (
+        coordinator.intent_journal.path,
+        coordinator.writer.path,
+        coordinator.store.path,
+    )
+    before_retry = {path: path.read_bytes() for path in durable_paths}
+    with pytest.raises(
+        TransactionJournalInvariantError,
+        match="projection inputs changed on retry",
+    ):
+        _execute_coordinator(coordinator, intent, mark=102.0)
+
+    assert {path: path.read_bytes() for path in durable_paths} == before_retry
+
+
 def test_sandbox_coordinator_serializes_competing_retries(tmp_path):
     coordinator, intent = _coordinator_fixture(tmp_path)
 
@@ -719,6 +747,7 @@ def test_sandbox_coordinator_descriptor_has_no_runtime_authority():
     assert descriptor["places_orders"] is False
     assert descriptor["ledger_before_state"] is True
     assert descriptor["restart_idempotent"] is True
+    assert descriptor["projection_inputs_bound_before_append"] is True
     assert descriptor["rejects_stale_retry_before_journal_mutation"] is True
     assert descriptor["rollback_restored_payload_idempotent"] is True
     assert descriptor["production_writer_connected"] is False
@@ -846,6 +875,7 @@ def test_durable_intent_writer_completes_journal_handoff_chain(tmp_path):
     record = intent_journal.begin(
         intent,
         transaction_id="transaction-84",
+        projection_input_sha256="1" * 64,
         recorded_at="2026-10-10 09:00:30 CDT",
     )
 
