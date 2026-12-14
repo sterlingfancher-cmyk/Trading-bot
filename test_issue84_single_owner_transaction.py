@@ -7,6 +7,12 @@ import tempfile
 import pytest
 
 from trading.accounting import ExecutionSnapshot
+from trading.projection_comparison import (
+    ProjectionComparisonInvariantError,
+    ProjectionInputBinding,
+    ProjectionObservation,
+    ProjectionParityReceipt,
+)
 from trading.risk import RiskLimits
 from trading.state import (
     AccountingEpochSnapshot,
@@ -221,3 +227,118 @@ def test_transaction_descriptor_proves_no_runtime_authority():
     assert descriptor["places_orders"] is False
     assert descriptor["changes_strategy"] is False
     assert descriptor["changes_risk_limits"] is False
+
+
+def _comparison_binding():
+    return ProjectionInputBinding.build(
+        current=_current(),
+        executions=(_execution(),),
+        protected_marks=(_mark(),),
+        ledger=_proof(),
+        risk_date="2026-10-01",
+        risk_limits=_limits(),
+        created_at="2026-10-01 08:01:02 CDT",
+    )
+
+
+def test_projection_parity_binds_identical_inputs_and_exact_output():
+    binding = _comparison_binding()
+    receipt = _prepare()
+    comparison = ProjectionParityReceipt.compare(
+        binding=binding,
+        existing=ProjectionObservation(
+            role="existing",
+            input_sha256=binding.input_sha256,
+            receipt=receipt,
+        ),
+        candidate=ProjectionObservation(
+            role="candidate",
+            input_sha256=binding.input_sha256,
+            receipt=_prepare(),
+        ),
+    )
+
+    assert comparison.state == "matched"
+    assert comparison.discrepancies == ()
+    assert len(comparison.comparison_sha256) == 64
+    assert comparison.rollback_default_armed is True
+    assert comparison.runtime_registration is False
+    assert comparison.production_state_writes is False
+    assert comparison.order_authority is False
+    assert comparison.activation_performed is False
+
+
+def test_projection_parity_reports_mismatch_and_cannot_be_forged():
+    binding = _comparison_binding()
+    existing = ProjectionObservation(
+        role="existing",
+        input_sha256=binding.input_sha256,
+        receipt=_prepare(),
+    )
+    candidate = ProjectionObservation(
+        role="candidate",
+        input_sha256=binding.input_sha256,
+        receipt=replace(_prepare(), risk_version="different-risk-version"),
+    )
+
+    comparison = ProjectionParityReceipt.compare(
+        binding=binding,
+        existing=existing,
+        candidate=candidate,
+    )
+    assert comparison.state == "blocked"
+    assert comparison.discrepancies == ("risk_version",)
+
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(comparison, state="matched")
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(comparison, discrepancies=())
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(comparison, rollback_default_armed=False)
+
+
+def test_projection_parity_rejects_changed_input_and_authority():
+    binding = _comparison_binding()
+    receipt = _prepare()
+    existing = ProjectionObservation(
+        role="existing",
+        input_sha256=binding.input_sha256,
+        receipt=receipt,
+    )
+
+    with pytest.raises(ProjectionComparisonInvariantError):
+        ProjectionParityReceipt.compare(
+            binding=binding,
+            existing=existing,
+            candidate=ProjectionObservation(
+                role="candidate",
+                input_sha256="f" * 64,
+                receipt=receipt,
+            ),
+        )
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(existing, runtime_registration=True)
+
+
+def test_projection_parity_input_digest_changes_with_any_projection_input():
+    original = _comparison_binding()
+    changed_mark = ProjectionInputBinding.build(
+        current=_current(),
+        executions=(_execution(),),
+        protected_marks=(replace(_mark(), price=102.0),),
+        ledger=_proof(),
+        risk_date="2026-10-01",
+        risk_limits=_limits(),
+        created_at="2026-10-01 08:01:02 CDT",
+    )
+    assert changed_mark.input_sha256 != original.input_sha256
+
+    descriptor = ProjectionParityReceipt.descriptor()
+    assert descriptor["identical_input_digest_required"] is True
+    assert descriptor["exact_discrepancies_reported"] is True
+    assert descriptor["runtime_registration"] is False
+
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(original, risk_date="2026-10-02")
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(original, input_sha256="f" * 64)

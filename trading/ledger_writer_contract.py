@@ -94,6 +94,7 @@ class ProductionWriterCutoverContract:
             "production_adapter_implementation",
             "runtime_single_writer_registration",
             "state_store_commit_coordinator",
+            "identical_input_projection_comparison",
             "rollback_switch_default_armed",
         }
         if not required.issubset(blockers):
@@ -196,6 +197,7 @@ class ProductionWriterCutoverContract:
                 "production_adapter_implementation",
                 "runtime_single_writer_registration",
                 "state_store_commit_coordinator",
+                "identical_input_projection_comparison",
                 "rollback_switch_default_armed",
             ),
         )
