@@ -32,6 +32,7 @@ def test_sandbox_writer_implements_exact_interface_without_production_authority(
     assert payload["order_authority"] is False
     assert payload["live_authority"] is False
     assert payload["ml_execution_authority"] is False
+    assert "captured_projection_fixture_replay" in payload["blockers"]
 
 
 def test_contract_inspection_is_observational_and_never_calls_writer(tmp_path):
@@ -117,6 +118,7 @@ def test_contract_descriptor_declares_observational_boundary():
     descriptor = ProductionWriterCutoverContract.descriptor()
     assert descriptor["observational_only"] is True
     assert descriptor["independent_cutover_review_required"] is True
+    assert descriptor["captured_projection_fixture_replay_required"] is True
     assert descriptor["runtime_registration"] is False
     assert descriptor["production_writes"] is False
     assert descriptor["state_store_commit"] is False
