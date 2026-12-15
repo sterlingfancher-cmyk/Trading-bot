@@ -95,6 +95,7 @@ class ProductionWriterCutoverContract:
             "runtime_single_writer_registration",
             "state_store_commit_coordinator",
             "identical_input_projection_comparison",
+            "captured_projection_fixture_replay",
             "rollback_switch_default_armed",
         }
         if not required.issubset(blockers):
@@ -198,6 +199,7 @@ class ProductionWriterCutoverContract:
                 "runtime_single_writer_registration",
                 "state_store_commit_coordinator",
                 "identical_input_projection_comparison",
+                "captured_projection_fixture_replay",
                 "rollback_switch_default_armed",
             ),
         )
@@ -211,6 +213,7 @@ class ProductionWriterCutoverContract:
                 "authority": AUTHORITY,
                 "observational_only": True,
                 "independent_cutover_review_required": True,
+                "captured_projection_fixture_replay_required": True,
                 "runtime_registration": False,
                 "production_writes": False,
                 "state_store_commit": False,

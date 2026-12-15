@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from hashlib import sha256
+import json
 from pathlib import Path
 import tempfile
 
@@ -8,6 +10,7 @@ import pytest
 
 from trading.accounting import ExecutionSnapshot
 from trading.projection_comparison import (
+    CapturedProjectionComparisonFixture,
     ProjectionComparisonInvariantError,
     ProjectionInputBinding,
     ProjectionObservation,
@@ -342,3 +345,76 @@ def test_projection_parity_input_digest_changes_with_any_projection_input():
         replace(original, risk_date="2026-10-02")
     with pytest.raises(ProjectionComparisonInvariantError):
         replace(original, input_sha256="f" * 64)
+
+
+def _captured_projection_fixture(*, existing_receipt=None, candidate_receipt=None):
+    receipt = _prepare()
+    return CapturedProjectionComparisonFixture.capture(
+        current=_current(),
+        executions=(_execution(),),
+        protected_marks=(_mark(),),
+        ledger=_proof(),
+        risk_date="2026-10-01",
+        risk_limits=_limits(),
+        created_at="2026-10-01 08:01:02 CDT",
+        existing_receipt=existing_receipt or receipt,
+        candidate_receipt=candidate_receipt or receipt,
+        captured_at="2026-12-15 09:10:00 CST",
+        source="issue84-disposable-identical-input-capture",
+    )
+
+
+def test_captured_projection_fixture_replays_identical_inputs_and_result():
+    fixture = _captured_projection_fixture()
+    comparison = fixture.reproduce_comparison()
+    exported = fixture.to_dict()
+
+    assert comparison.state == "matched"
+    assert comparison.discrepancies == ()
+    assert exported["evidence"]["captured_at"] == "2026-12-15 09:10:00 CST"
+    assert exported["evidence"]["source"] == (
+        "issue84-disposable-identical-input-capture"
+    )
+    assert exported["runtime_registration"] is False
+    assert exported["production_state_writes"] is False
+    assert exported["order_authority"] is False
+    assert exported["activation_performed"] is False
+    restored = CapturedProjectionComparisonFixture.from_dict(exported)
+    assert restored.fixture_sha256 == fixture.fixture_sha256
+    assert restored.reproduce_comparison().comparison_sha256 == (
+        comparison.comparison_sha256
+    )
+
+
+def test_captured_projection_fixture_preserves_exact_mismatch_for_review():
+    existing = replace(_prepare(), risk_version="legacy-risk-version")
+    fixture = _captured_projection_fixture(existing_receipt=existing)
+    comparison = fixture.reproduce_comparison()
+
+    assert comparison.state == "blocked"
+    assert comparison.discrepancies == ("risk_version",)
+
+
+def test_captured_projection_fixture_rejects_tamper_and_nonreproducible_candidate():
+    fixture = _captured_projection_fixture()
+    payload = json.loads(fixture.evidence_json)
+    payload["inputs"]["protected_marks"][0]["price"] = 102.0
+    tampered = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(fixture, evidence_json=tampered)
+
+    payload = json.loads(fixture.evidence_json)
+    payload["candidate_receipt"]["risk_version"] = "forged-candidate"
+    forged = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    with pytest.raises(ProjectionComparisonInvariantError):
+        CapturedProjectionComparisonFixture(
+            evidence_json=forged,
+            fixture_sha256=sha256(forged.encode("utf-8")).hexdigest(),
+        )
+    with pytest.raises(ProjectionComparisonInvariantError):
+        _captured_projection_fixture(
+            candidate_receipt=replace(_prepare(), risk_version="forged-candidate")
+        )
+    with pytest.raises(ProjectionComparisonInvariantError):
+        replace(fixture, runtime_registration=True)
