@@ -33,6 +33,7 @@ def test_sandbox_writer_implements_exact_interface_without_production_authority(
     assert payload["live_authority"] is False
     assert payload["ml_execution_authority"] is False
     assert "captured_projection_fixture_replay" in payload["blockers"]
+    assert "registration_rollback_rehearsal" in payload["blockers"]
 
 
 def test_contract_inspection_is_observational_and_never_calls_writer(tmp_path):
