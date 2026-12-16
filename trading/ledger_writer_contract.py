@@ -19,7 +19,7 @@ from trading.state_store import CanonicalStateEnvelope
 from trading.transaction_journal import AppendIntentJournalRecord
 
 
-VERSION = "stable-paper-core-v3-production-writer-contract-2026-10-20-v1"
+VERSION = "stable-paper-core-v3-production-writer-contract-2026-12-16-v2"
 AUTHORITY = "shadow_only"
 CURRENT_OWNER = "canonical_execution_ledger.append_execution"
 TARGET_INTERFACE = "trading.ledger_writer_contract.LedgerIntentWriter"
@@ -96,6 +96,7 @@ class ProductionWriterCutoverContract:
             "state_store_commit_coordinator",
             "identical_input_projection_comparison",
             "captured_projection_fixture_replay",
+            "registration_rollback_rehearsal",
             "rollback_switch_default_armed",
         }
         if not required.issubset(blockers):
@@ -200,6 +201,7 @@ class ProductionWriterCutoverContract:
                 "state_store_commit_coordinator",
                 "identical_input_projection_comparison",
                 "captured_projection_fixture_replay",
+                "registration_rollback_rehearsal",
                 "rollback_switch_default_armed",
             ),
         )

@@ -690,6 +690,16 @@ class CapturedProjectionComparisonFixture:
             ),
         )
 
+    def captured_current_envelope(self) -> CanonicalStateEnvelope:
+        """Return the immutable captured pre-projection StateStore boundary."""
+        payload = json.loads(self.evidence_json)
+        try:
+            return _envelope_from_payload(payload["inputs"]["current"])
+        except (KeyError, TypeError) as exc:
+            raise ProjectionComparisonInvariantError(
+                "captured fixture is missing its current StateStore boundary"
+            ) from exc
+
     @classmethod
     def from_dict(
         cls, value: Mapping[str, Any]
