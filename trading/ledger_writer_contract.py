@@ -19,10 +19,13 @@ from trading.state_store import CanonicalStateEnvelope
 from trading.transaction_journal import AppendIntentJournalRecord
 
 
-VERSION = "stable-paper-core-v3-production-writer-contract-2026-12-16-v2"
+VERSION = "stable-paper-core-v3-production-writer-contract-2026-12-17-v3"
 AUTHORITY = "shadow_only"
 CURRENT_OWNER = "canonical_execution_ledger.append_execution"
 TARGET_INTERFACE = "trading.ledger_writer_contract.LedgerIntentWriter"
+PRODUCTION_ADAPTER_INTERFACE = (
+    "trading.production_ledger_writer_adapter.ProductionLedgerIntentWriterAdapter"
+)
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
@@ -91,7 +94,6 @@ class ProductionWriterCutoverContract:
             )
         required = {
             "independent_cutover_review",
-            "production_adapter_implementation",
             "runtime_single_writer_registration",
             "state_store_commit_coordinator",
             "identical_input_projection_comparison",
@@ -102,6 +104,14 @@ class ProductionWriterCutoverContract:
         if not required.issubset(blockers):
             raise ProductionWriterContractError(
                 "production-writer contract omitted mandatory cutover blockers"
+            )
+        adapter_boundary = {
+            "production_adapter_implementation",
+            "production_backend_binding",
+        }
+        if not adapter_boundary.intersection(blockers):
+            raise ProductionWriterContractError(
+                "production-writer contract omitted the adapter/backend blocker"
             )
         if self.authority != AUTHORITY or any(
             (
@@ -191,12 +201,25 @@ class ProductionWriterCutoverContract:
             )
         normalized = dict(descriptor)
         digest = sha256(_canonical_json(normalized).encode()).hexdigest()
+        adapter_implemented = all(
+            (
+                descriptor.get("target_interface") == PRODUCTION_ADAPTER_INTERFACE,
+                descriptor.get("production_adapter_implemented") is True,
+                descriptor.get("production_backend_bound") is False,
+                descriptor.get("sandbox_rehearsal_only") is True,
+            )
+        )
+        adapter_blocker = (
+            "production_backend_binding"
+            if adapter_implemented
+            else "production_adapter_implementation"
+        )
         return cls(
             candidate_interface=str(descriptor.get("target_interface") or ""),
             candidate_descriptor_sha256=digest,
             blockers=(
                 "independent_cutover_review",
-                "production_adapter_implementation",
+                adapter_blocker,
                 "runtime_single_writer_registration",
                 "state_store_commit_coordinator",
                 "identical_input_projection_comparison",
