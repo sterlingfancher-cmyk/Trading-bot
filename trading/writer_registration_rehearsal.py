@@ -23,7 +23,7 @@ from trading.projection_comparison import CapturedProjectionComparisonFixture
 from trading.state_store import RollbackDrillReceipt
 
 
-VERSION = "stable-paper-core-v3-writer-registration-rehearsal-2026-12-16-v1"
+VERSION = "stable-paper-core-v3-writer-registration-rehearsal-2026-12-17-v2"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _PROVEN_BLOCKERS = {
     "state_store_commit_coordinator",
@@ -34,8 +34,11 @@ _PROVEN_BLOCKERS = {
 }
 _REQUIRED_REMAINING = {
     "independent_cutover_review",
-    "production_adapter_implementation",
     "runtime_single_writer_registration",
+}
+_ADAPTER_REMAINING = {
+    "production_adapter_implementation",
+    "production_backend_binding",
 }
 
 
@@ -142,6 +145,10 @@ class WriterRegistrationRollbackRehearsal:
         if not _REQUIRED_REMAINING.issubset(remaining):
             raise WriterRegistrationRehearsalError(
                 "registration rehearsal dropped a required cutover blocker"
+            )
+        if not _ADAPTER_REMAINING.intersection(remaining):
+            raise WriterRegistrationRehearsalError(
+                "registration rehearsal dropped the adapter/backend blocker"
             )
         if set(proven) & set(remaining):
             raise WriterRegistrationRehearsalError(
