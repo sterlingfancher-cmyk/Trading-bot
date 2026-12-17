@@ -13,6 +13,7 @@ from types import MappingProxyType
 from typing import Any, Mapping
 
 from trading.ledger import LedgerAppendIntent, LedgerAppendObservation
+from trading.ledger_writer import SandboxLedgerIntentWriter
 from trading.ledger_writer_contract import LedgerIntentWriter
 from trading.state_store import CanonicalStateEnvelope
 from trading.transaction_journal import AppendIntentJournalRecord
@@ -61,6 +62,10 @@ class ProductionLedgerIntentWriterAdapter:
         if descriptor.get("sandbox_write_enabled") is not True:
             raise ProductionLedgerWriterAdapterError(
                 "adapter can rehearse only against an explicit sandbox writer"
+            )
+        if type(rehearsal_writer) is not SandboxLedgerIntentWriter:
+            raise ProductionLedgerWriterAdapterError(
+                "adapter rehearsal requires the exact accepted sandbox writer"
             )
         self._rehearsal_writer = rehearsal_writer
         self._sandbox_rehearsal_io_enabled = bool(sandbox_rehearsal_io_enabled)

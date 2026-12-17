@@ -76,6 +76,16 @@ def test_adapter_rejects_delegate_with_any_production_authority(tmp_path):
         )
 
 
+def test_adapter_rejects_structural_substitute_even_when_descriptor_is_safe(tmp_path):
+    class StructuralSubstitute(SandboxLedgerIntentWriter):
+        pass
+
+    with pytest.raises(ProductionLedgerWriterAdapterError, match="exact accepted"):
+        ProductionLedgerIntentWriterAdapter(
+            StructuralSubstitute(tmp_path / "ledger.jsonl", sandbox_io_enabled=True)
+        )
+
+
 def test_adapter_contract_cannot_drop_backend_binding_blocker(tmp_path):
     contract = ProductionWriterCutoverContract.inspect(_adapter(tmp_path))
     with pytest.raises(ProductionWriterContractError, match="adapter/backend blocker"):

@@ -23,6 +23,9 @@ VERSION = "stable-paper-core-v3-production-writer-contract-2026-12-17-v3"
 AUTHORITY = "shadow_only"
 CURRENT_OWNER = "canonical_execution_ledger.append_execution"
 TARGET_INTERFACE = "trading.ledger_writer_contract.LedgerIntentWriter"
+PRODUCTION_ADAPTER_INTERFACE = (
+    "trading.production_ledger_writer_adapter.ProductionLedgerIntentWriterAdapter"
+)
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
@@ -198,7 +201,14 @@ class ProductionWriterCutoverContract:
             )
         normalized = dict(descriptor)
         digest = sha256(_canonical_json(normalized).encode()).hexdigest()
-        adapter_implemented = descriptor.get("production_adapter_implemented") is True
+        adapter_implemented = all(
+            (
+                descriptor.get("target_interface") == PRODUCTION_ADAPTER_INTERFACE,
+                descriptor.get("production_adapter_implemented") is True,
+                descriptor.get("production_backend_bound") is False,
+                descriptor.get("sandbox_rehearsal_only") is True,
+            )
+        )
         adapter_blocker = (
             "production_backend_binding"
             if adapter_implemented

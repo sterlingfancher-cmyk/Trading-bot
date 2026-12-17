@@ -115,6 +115,24 @@ def test_contract_rejects_candidate_capability_or_authority_drift(tmp_path):
         )
 
 
+def test_contract_does_not_trust_unbound_adapter_implementation_claim(tmp_path):
+    class SpoofedWriter(SandboxLedgerIntentWriter):
+        @classmethod
+        def descriptor(cls):
+            return {
+                **SandboxLedgerIntentWriter.descriptor(),
+                "production_adapter_implemented": True,
+                "production_backend_bound": False,
+                "sandbox_rehearsal_only": True,
+            }
+
+    contract = ProductionWriterCutoverContract.inspect(
+        SpoofedWriter(tmp_path / "ledger.jsonl", sandbox_io_enabled=True)
+    )
+    assert "production_adapter_implementation" in contract.blockers
+    assert "production_backend_binding" not in contract.blockers
+
+
 def test_contract_descriptor_declares_observational_boundary():
     descriptor = ProductionWriterCutoverContract.descriptor()
     assert descriptor["observational_only"] is True
