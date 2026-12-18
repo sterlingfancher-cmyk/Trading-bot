@@ -10,6 +10,8 @@ import os
 import sys
 from typing import Any, Dict, List, Tuple
 
+from us_holidays import scheduled_equity_close
+
 import numpy as np
 
 VERSION = "breakout-participation-layer-2026-05-22-runtime-stability-v2"
@@ -145,12 +147,7 @@ def _minutes_since_open_and_to_close(m=None) -> Tuple[float, float]:
     try:
         now = m.now_local()
         open_dt = m.regular_open_datetime(now)
-        close_dt = now.replace(
-            hour=getattr(m, "REGULAR_CLOSE_HOUR", 15),
-            minute=getattr(m, "REGULAR_CLOSE_MINUTE", 0),
-            second=0,
-            microsecond=0,
-        )
+        close_dt = scheduled_equity_close(now, getattr(m, "REGULAR_CLOSE_HOUR", 15), getattr(m, "REGULAR_CLOSE_MINUTE", 0))
         return max(0.0, (now - open_dt).total_seconds() / 60.0), max(0.0, (close_dt - now).total_seconds() / 60.0)
     except Exception:
         return 999.0, 999.0
