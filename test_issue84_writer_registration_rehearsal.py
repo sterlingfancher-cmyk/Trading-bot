@@ -10,6 +10,7 @@ from test_issue84_single_owner_transaction import (
 from trading.ledger_writer import SandboxLedgerIntentWriter
 from trading.ledger_writer_contract import ProductionWriterCutoverContract
 from trading.production_ledger_writer_adapter import ProductionLedgerIntentWriterAdapter
+from trading.production_ledger_backend import ProductionLedgerBackendBinding
 from trading.state_store import CanonicalStateStore
 from trading.writer_registration_rehearsal import (
     WriterRegistrationRehearsalError,
@@ -143,3 +144,33 @@ def test_rehearsal_tracks_backend_binding_after_adapter_implementation(tmp_path)
     assert "production_backend_binding" in rehearsal.remaining_blockers
     assert rehearsal.runtime_registration is False
     assert rehearsal.production_writes is False
+
+
+def test_rehearsal_accepts_observational_backend_binding_without_activation(
+    tmp_path,
+):
+    adapter = ProductionLedgerIntentWriterAdapter(
+        SandboxLedgerIntentWriter(
+            tmp_path / "ledger.jsonl", sandbox_io_enabled=True
+        ),
+        backend_binding=ProductionLedgerBackendBinding.observe_current_owner(),
+    )
+    rehearsal = WriterRegistrationRollbackRehearsal.bind(
+        contract=ProductionWriterCutoverContract.inspect(adapter),
+        fixture=_captured_projection_fixture(),
+        rollback_receipt=_rollback_receipt(tmp_path),
+    )
+
+    assert rehearsal.production_adapter_implemented is True
+    assert rehearsal.production_backend_bound is True
+    assert rehearsal.production_backend_binding_sha256
+    assert "production_adapter_implementation" not in rehearsal.remaining_blockers
+    assert "production_backend_binding" not in rehearsal.remaining_blockers
+    assert set(rehearsal.remaining_blockers) == {
+        "independent_cutover_review",
+        "runtime_single_writer_registration",
+    }
+    assert rehearsal.runtime_registration is False
+    assert rehearsal.production_writes is False
+    assert rehearsal.state_store_commit_authority is False
+    assert rehearsal.order_authority is False

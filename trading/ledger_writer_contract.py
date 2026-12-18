@@ -19,13 +19,14 @@ from trading.state_store import CanonicalStateEnvelope
 from trading.transaction_journal import AppendIntentJournalRecord
 
 
-VERSION = "stable-paper-core-v3-production-writer-contract-2026-12-17-v3"
+VERSION = "stable-paper-core-v3-production-writer-contract-2026-12-18-v4"
 AUTHORITY = "shadow_only"
 CURRENT_OWNER = "canonical_execution_ledger.append_execution"
 TARGET_INTERFACE = "trading.ledger_writer_contract.LedgerIntentWriter"
 PRODUCTION_ADAPTER_INTERFACE = (
     "trading.production_ledger_writer_adapter.ProductionLedgerIntentWriterAdapter"
 )
+PRODUCTION_BACKEND_OWNER = "canonical_execution_ledger.append_execution"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
@@ -63,6 +64,9 @@ class ProductionWriterCutoverContract:
     candidate_interface: str
     candidate_descriptor_sha256: str
     blockers: tuple[str, ...]
+    production_adapter_implemented: bool = False
+    production_backend_bound: bool = False
+    production_backend_binding_sha256: str = ""
     current_owner: str = CURRENT_OWNER
     target_interface: str = TARGET_INTERFACE
     state: str = "blocked"
@@ -105,13 +109,36 @@ class ProductionWriterCutoverContract:
             raise ProductionWriterContractError(
                 "production-writer contract omitted mandatory cutover blockers"
             )
-        adapter_boundary = {
-            "production_adapter_implementation",
-            "production_backend_binding",
-        }
-        if not adapter_boundary.intersection(blockers):
+        if not self.production_adapter_implemented:
+            expected_boundary = "production_adapter_implementation"
+        elif not self.production_backend_bound:
+            expected_boundary = "production_backend_binding"
+        else:
+            expected_boundary = ""
+        if expected_boundary and expected_boundary not in blockers:
             raise ProductionWriterContractError(
                 "production-writer contract omitted the adapter/backend blocker"
+            )
+        if self.production_backend_bound:
+            binding_digest = str(
+                self.production_backend_binding_sha256 or ""
+            ).lower().strip()
+            if (
+                not self.production_adapter_implemented
+                or self.candidate_interface != PRODUCTION_ADAPTER_INTERFACE
+                or not _SHA256.fullmatch(binding_digest)
+                or "production_adapter_implementation" in blockers
+                or "production_backend_binding" in blockers
+            ):
+                raise ProductionWriterContractError(
+                    "bound production backend identity is incomplete or contradictory"
+                )
+            object.__setattr__(
+                self, "production_backend_binding_sha256", binding_digest
+            )
+        elif self.production_backend_binding_sha256:
+            raise ProductionWriterContractError(
+                "unbound production backend cannot carry a binding digest"
             )
         if self.authority != AUTHORITY or any(
             (
@@ -145,6 +172,11 @@ class ProductionWriterCutoverContract:
             "target_interface": self.target_interface,
             "candidate_interface": self.candidate_interface,
             "candidate_descriptor_sha256": self.candidate_descriptor_sha256,
+            "production_adapter_implemented": self.production_adapter_implemented,
+            "production_backend_bound": self.production_backend_bound,
+            "production_backend_binding_sha256": (
+                self.production_backend_binding_sha256
+            ),
             "independent_review_completed": self.independent_review_completed,
             "activation_performed": self.activation_performed,
             "runtime_registration": self.runtime_registration,
@@ -203,23 +235,45 @@ class ProductionWriterCutoverContract:
         digest = sha256(_canonical_json(normalized).encode()).hexdigest()
         adapter_implemented = all(
             (
+                type(candidate).__module__
+                == "trading.production_ledger_writer_adapter",
+                type(candidate).__qualname__
+                == "ProductionLedgerIntentWriterAdapter",
                 descriptor.get("target_interface") == PRODUCTION_ADAPTER_INTERFACE,
                 descriptor.get("production_adapter_implemented") is True,
-                descriptor.get("production_backend_bound") is False,
                 descriptor.get("sandbox_rehearsal_only") is True,
             )
         )
-        adapter_blocker = (
-            "production_backend_binding"
-            if adapter_implemented
-            else "production_adapter_implementation"
+        backend_binding_digest = str(
+            descriptor.get("production_backend_binding_sha256") or ""
+        ).lower().strip()
+        backend_bound = all(
+            (
+                adapter_implemented,
+                descriptor.get("production_backend_bound") is True,
+                descriptor.get("production_backend_owner")
+                == PRODUCTION_BACKEND_OWNER,
+                descriptor.get("production_backend_observational_only") is True,
+                bool(_SHA256.fullmatch(backend_binding_digest)),
+            )
         )
+        if not adapter_implemented:
+            adapter_blockers = ("production_adapter_implementation",)
+        elif not backend_bound:
+            adapter_blockers = ("production_backend_binding",)
+        else:
+            adapter_blockers = ()
         return cls(
             candidate_interface=str(descriptor.get("target_interface") or ""),
             candidate_descriptor_sha256=digest,
+            production_adapter_implemented=adapter_implemented,
+            production_backend_bound=backend_bound,
+            production_backend_binding_sha256=(
+                backend_binding_digest if backend_bound else ""
+            ),
             blockers=(
                 "independent_cutover_review",
-                adapter_blocker,
+                *adapter_blockers,
                 "runtime_single_writer_registration",
                 "state_store_commit_coordinator",
                 "identical_input_projection_comparison",
