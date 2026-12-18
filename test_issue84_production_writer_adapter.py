@@ -37,6 +37,8 @@ def test_adapter_implements_contract_but_remains_default_disabled(tmp_path):
     assert "production_backend_binding" in contract.blockers
     assert "independent_cutover_review" in contract.blockers
     assert "runtime_single_writer_registration" in contract.blockers
+    assert contract.production_adapter_implemented is True
+    assert contract.production_backend_bound is False
 
     _, state, intent, record = _durable_intent_fixture(tmp_path)
     with pytest.raises(PermissionError, match="adapter is disabled"):

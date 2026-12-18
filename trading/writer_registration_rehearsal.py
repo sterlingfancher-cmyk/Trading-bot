@@ -23,7 +23,7 @@ from trading.projection_comparison import CapturedProjectionComparisonFixture
 from trading.state_store import RollbackDrillReceipt
 
 
-VERSION = "stable-paper-core-v3-writer-registration-rehearsal-2026-12-17-v2"
+VERSION = "stable-paper-core-v3-writer-registration-rehearsal-2026-12-18-v3"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _PROVEN_BLOCKERS = {
     "state_store_commit_coordinator",
@@ -64,6 +64,9 @@ class WriterRegistrationRollbackRehearsal:
     comparison_sha256: str
     coordinator_descriptor_sha256: str
     rollback_receipt_sha256: str
+    production_adapter_implemented: bool
+    production_backend_bound: bool
+    production_backend_binding_sha256: str
     baseline_revision: int
     restored_revision: int
     baseline_payload_sha256: str
@@ -146,7 +149,25 @@ class WriterRegistrationRollbackRehearsal:
             raise WriterRegistrationRehearsalError(
                 "registration rehearsal dropped a required cutover blocker"
             )
-        if not _ADAPTER_REMAINING.intersection(remaining):
+        if self.production_backend_bound:
+            binding_digest = str(
+                self.production_backend_binding_sha256 or ""
+            ).lower().strip()
+            if (
+                not self.production_adapter_implemented
+                or not _SHA256.fullmatch(binding_digest)
+                or _ADAPTER_REMAINING.intersection(remaining)
+            ):
+                raise WriterRegistrationRehearsalError(
+                    "registration rehearsal backend binding is incomplete"
+                )
+            object.__setattr__(
+                self, "production_backend_binding_sha256", binding_digest
+            )
+        elif (
+            not _ADAPTER_REMAINING.intersection(remaining)
+            or self.production_backend_binding_sha256
+        ):
             raise WriterRegistrationRehearsalError(
                 "registration rehearsal dropped the adapter/backend blocker"
             )
@@ -175,6 +196,11 @@ class WriterRegistrationRollbackRehearsal:
             "comparison_sha256": self.comparison_sha256,
             "coordinator_descriptor_sha256": self.coordinator_descriptor_sha256,
             "rollback_receipt_sha256": self.rollback_receipt_sha256,
+            "production_adapter_implemented": self.production_adapter_implemented,
+            "production_backend_bound": self.production_backend_bound,
+            "production_backend_binding_sha256": (
+                self.production_backend_binding_sha256
+            ),
             "baseline_revision": self.baseline_revision,
             "restored_revision": self.restored_revision,
             "baseline_payload_sha256": self.baseline_payload_sha256,
@@ -262,6 +288,11 @@ class WriterRegistrationRollbackRehearsal:
             comparison_sha256=comparison.comparison_sha256,
             coordinator_descriptor_sha256=_digest(coordinator),
             rollback_receipt_sha256=_digest(receipt_payload),
+            production_adapter_implemented=contract.production_adapter_implemented,
+            production_backend_bound=contract.production_backend_bound,
+            production_backend_binding_sha256=(
+                contract.production_backend_binding_sha256
+            ),
             baseline_revision=rollback_receipt.baseline_revision,
             restored_revision=rollback_receipt.restored_revision,
             baseline_payload_sha256=rollback_receipt.baseline_payload_sha256,
