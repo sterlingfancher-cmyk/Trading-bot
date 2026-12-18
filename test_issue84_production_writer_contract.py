@@ -133,6 +133,36 @@ def test_contract_does_not_trust_unbound_adapter_implementation_claim(tmp_path):
     assert "production_backend_binding" not in contract.blockers
 
 
+def test_contract_rejects_structural_adapter_and_backend_claim(tmp_path):
+    class SpoofedBoundAdapter(SandboxLedgerIntentWriter):
+        @classmethod
+        def descriptor(cls):
+            return {
+                **SandboxLedgerIntentWriter.descriptor(),
+                "target_interface": (
+                    "trading.production_ledger_writer_adapter."
+                    "ProductionLedgerIntentWriterAdapter"
+                ),
+                "production_adapter_implemented": True,
+                "production_backend_bound": True,
+                "production_backend_binding_sha256": "a" * 64,
+                "production_backend_owner": (
+                    "canonical_execution_ledger.append_execution"
+                ),
+                "production_backend_observational_only": True,
+                "sandbox_rehearsal_only": True,
+            }
+
+    contract = ProductionWriterCutoverContract.inspect(
+        SpoofedBoundAdapter(
+            tmp_path / "ledger.jsonl", sandbox_io_enabled=True
+        )
+    )
+    assert contract.production_adapter_implemented is False
+    assert contract.production_backend_bound is False
+    assert "production_adapter_implementation" in contract.blockers
+
+
 def test_contract_descriptor_declares_observational_boundary():
     descriptor = ProductionWriterCutoverContract.descriptor()
     assert descriptor["observational_only"] is True
