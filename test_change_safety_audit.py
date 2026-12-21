@@ -37,6 +37,11 @@ class ChangeSafetyAuditTests(unittest.TestCase):
         ledger_tests = planned_regressions(("trading/ledger.py",))
         self.assertIn("test_issue84_ledger_evidence_adapter.py", ledger_tests)
 
+        entrypoint_tests = planned_regressions(
+            ("trading/entrypoint_canary_parity.py",)
+        )
+        self.assertIn("test_issue84_entrypoint_canary_parity.py", entrypoint_tests)
+
     def test_runner_observability_change_selects_runtime_audits(self) -> None:
         tests = planned_regressions(("fast_self_check_override.py",))
         self.assertIn("test_self_check_runtime_classification.py", tests)
