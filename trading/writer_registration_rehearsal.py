@@ -14,6 +14,7 @@ import re
 from types import MappingProxyType
 from typing import Any, Mapping
 
+from trading.entrypoint_canary_parity import Issue84DisposableCutoverProof
 from trading.ledger_state_coordinator import SandboxLedgerStateCoordinator
 from trading.ledger_writer_contract import (
     AUTHORITY,
@@ -23,8 +24,9 @@ from trading.projection_comparison import CapturedProjectionComparisonFixture
 from trading.state_store import RollbackDrillReceipt
 
 
-VERSION = "stable-paper-core-v3-writer-registration-rehearsal-2026-12-18-v3"
+VERSION = "stable-paper-core-v3-writer-registration-rehearsal-2026-12-22-v4"
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+_GIT_SHA = re.compile(r"[0-9a-f]{40}")
 _PROVEN_BLOCKERS = {
     "state_store_commit_coordinator",
     "identical_input_projection_comparison",
@@ -39,6 +41,13 @@ _REQUIRED_REMAINING = {
 _ADAPTER_REMAINING = {
     "production_adapter_implementation",
     "production_backend_binding",
+}
+_BOUNDARY_PROVEN = {
+    "combined_disposable_cutover_proof",
+    "deployed_commit_parity",
+    "ledger_state_boundary_parity",
+    "production_backend_binding",
+    "rollback_receipt_binding",
 }
 
 
@@ -321,6 +330,194 @@ class WriterRegistrationRollbackRehearsal:
                 "captured_fixture_required": True,
                 "typed_rollback_receipt_required": True,
                 "rollback_switch_default_armed": True,
+                "runtime_registration": False,
+                "production_writes": False,
+                "order_authority": False,
+                "activation_performed": False,
+                "authority": AUTHORITY,
+                "version": VERSION,
+            }
+        )
+
+
+@dataclass(frozen=True)
+class WriterRegistrationBoundaryProof:
+    """Inactive registration-boundary evidence over one exact cutover bundle."""
+
+    candidate_interface: str
+    contract_sha256: str
+    cutover_proof_sha256: str
+    expected_cutover_proof_sha256: str
+    deployed_commit_sha: str
+    expected_deployed_commit_sha: str
+    rollback_receipt_sha256: str
+    ledger_file_sha256: str
+    state_file_sha256: str
+    proven_components: tuple[str, ...]
+    remaining_blockers: tuple[str, ...]
+    state: str = "blocked"
+    boundary_evidence_complete: bool = True
+    registration_authorized: bool = False
+    runtime_registration: bool = False
+    production_writes: bool = False
+    state_store_commit_authority: bool = False
+    order_authority: bool = False
+    activation_performed: bool = False
+    proof_sha256: str = ""
+    authority: str = AUTHORITY
+    version: str = VERSION
+
+    def __post_init__(self) -> None:
+        if self.state != "blocked" or self.authority != AUTHORITY:
+            raise WriterRegistrationRehearsalError(
+                "registration boundary must remain shadow-only and blocked"
+            )
+        if not self.boundary_evidence_complete or any(
+            (
+                self.registration_authorized,
+                self.runtime_registration,
+                self.production_writes,
+                self.state_store_commit_authority,
+                self.order_authority,
+                self.activation_performed,
+            )
+        ):
+            raise WriterRegistrationRehearsalError(
+                "registration boundary cannot grant runtime authority"
+            )
+        for name in (
+            "contract_sha256",
+            "cutover_proof_sha256",
+            "expected_cutover_proof_sha256",
+            "rollback_receipt_sha256",
+            "ledger_file_sha256",
+            "state_file_sha256",
+        ):
+            value = str(getattr(self, name) or "").lower().strip()
+            if not _SHA256.fullmatch(value):
+                raise WriterRegistrationRehearsalError(
+                    f"{name} must be an exact SHA-256 digest"
+                )
+            object.__setattr__(self, name, value)
+        for name in ("deployed_commit_sha", "expected_deployed_commit_sha"):
+            value = str(getattr(self, name) or "").lower().strip()
+            if not _GIT_SHA.fullmatch(value):
+                raise WriterRegistrationRehearsalError(
+                    f"{name} must be an exact Git commit SHA"
+                )
+            object.__setattr__(self, name, value)
+        if self.cutover_proof_sha256 != self.expected_cutover_proof_sha256:
+            raise WriterRegistrationRehearsalError(
+                "combined cutover bundle drifted at registration boundary"
+            )
+        if self.deployed_commit_sha != self.expected_deployed_commit_sha:
+            raise WriterRegistrationRehearsalError(
+                "deployed commit drifted at registration boundary"
+            )
+        proven = tuple(sorted(set(self.proven_components)))
+        remaining = tuple(sorted(set(self.remaining_blockers)))
+        if set(proven) != _BOUNDARY_PROVEN:
+            raise WriterRegistrationRehearsalError(
+                "registration boundary evidence is incomplete"
+            )
+        if set(remaining) != _REQUIRED_REMAINING:
+            raise WriterRegistrationRehearsalError(
+                "registration boundary must retain review and activation blockers"
+            )
+        object.__setattr__(self, "proven_components", proven)
+        object.__setattr__(self, "remaining_blockers", remaining)
+        expected = _digest(self._digest_payload())
+        supplied = str(self.proof_sha256 or "").lower().strip()
+        if supplied and supplied != expected:
+            raise WriterRegistrationRehearsalError(
+                "registration boundary proof digest mismatch"
+            )
+        object.__setattr__(self, "proof_sha256", expected)
+
+    def _digest_payload(self) -> Mapping[str, Any]:
+        return {
+            name: getattr(self, name)
+            for name in self.__dataclass_fields__
+            if name != "proof_sha256"
+        }
+
+    def to_dict(self) -> Mapping[str, Any]:
+        return MappingProxyType(
+            {**self._digest_payload(), "proof_sha256": self.proof_sha256}
+        )
+
+    @classmethod
+    def bind(
+        cls,
+        *,
+        contract: ProductionWriterCutoverContract,
+        cutover_proof: Issue84DisposableCutoverProof,
+        expected_cutover_proof_sha256: str,
+        deployed_commit_sha: str,
+        expected_deployed_commit_sha: str,
+        rollback_receipt_sha256: str,
+        current_ledger_file_sha256: str,
+        current_state_file_sha256: str,
+    ) -> "WriterRegistrationBoundaryProof":
+        if not isinstance(contract, ProductionWriterCutoverContract):
+            raise WriterRegistrationRehearsalError(
+                "registration boundary requires a typed writer contract"
+            )
+        if not isinstance(cutover_proof, Issue84DisposableCutoverProof):
+            raise WriterRegistrationRehearsalError(
+                "registration boundary requires the typed combined cutover proof"
+            )
+        if (
+            not contract.production_adapter_implemented
+            or not contract.production_backend_bound
+            or not contract.production_backend_binding_sha256
+        ):
+            raise WriterRegistrationRehearsalError(
+                "registration boundary requires observational backend binding"
+            )
+        if rollback_receipt_sha256 != cutover_proof.entrypoint.rollback_receipt_sha256:
+            raise WriterRegistrationRehearsalError(
+                "rollback receipt drifted at registration boundary"
+            )
+        if (
+            current_ledger_file_sha256
+            != cutover_proof.coordinator.recovered_ledger_file_sha256
+            or current_state_file_sha256
+            != cutover_proof.coordinator.recovered_state_file_sha256
+        ):
+            raise WriterRegistrationRehearsalError(
+                "ledger or StateStore boundary drifted before registration"
+            )
+        remaining = tuple(
+            sorted(set(contract.blockers) - _PROVEN_BLOCKERS - _ADAPTER_REMAINING)
+        )
+        return cls(
+            candidate_interface=contract.candidate_interface,
+            contract_sha256=contract.contract_sha256,
+            cutover_proof_sha256=cutover_proof.proof_sha256,
+            expected_cutover_proof_sha256=expected_cutover_proof_sha256,
+            deployed_commit_sha=deployed_commit_sha,
+            expected_deployed_commit_sha=expected_deployed_commit_sha,
+            rollback_receipt_sha256=rollback_receipt_sha256,
+            ledger_file_sha256=current_ledger_file_sha256,
+            state_file_sha256=current_state_file_sha256,
+            proven_components=tuple(sorted(_BOUNDARY_PROVEN)),
+            remaining_blockers=remaining,
+        )
+
+    @classmethod
+    def descriptor(cls) -> Mapping[str, Any]:
+        return MappingProxyType(
+            {
+                "target_interface": (
+                    "trading.writer_registration_rehearsal."
+                    "WriterRegistrationBoundaryProof"
+                ),
+                "combined_cutover_proof_required": True,
+                "exact_deployed_commit_required": True,
+                "rollback_receipt_required": True,
+                "exact_ledger_state_boundary_required": True,
+                "registration_authorized": False,
                 "runtime_registration": False,
                 "production_writes": False,
                 "order_authority": False,
