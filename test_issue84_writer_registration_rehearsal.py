@@ -7,6 +7,7 @@ from test_issue84_single_owner_transaction import (
     _current,
     _prepare,
 )
+from test_issue84_entrypoint_canary_parity import _combined_proof
 from trading.ledger_writer import SandboxLedgerIntentWriter
 from trading.ledger_writer_contract import ProductionWriterCutoverContract
 from trading.production_ledger_writer_adapter import ProductionLedgerIntentWriterAdapter
@@ -14,8 +15,12 @@ from trading.production_ledger_backend import ProductionLedgerBackendBinding
 from trading.state_store import CanonicalStateStore
 from trading.writer_registration_rehearsal import (
     WriterRegistrationRehearsalError,
+    WriterRegistrationBoundaryProof,
     WriterRegistrationRollbackRehearsal,
 )
+
+
+DEPLOYED_COMMIT_SHA = "9" * 40
 
 
 def _rollback_receipt(tmp_path):
@@ -174,3 +179,132 @@ def test_rehearsal_accepts_observational_backend_binding_without_activation(
     assert rehearsal.production_writes is False
     assert rehearsal.state_store_commit_authority is False
     assert rehearsal.order_authority is False
+
+
+def _registration_boundary(tmp_path):
+    cutover = _combined_proof(tmp_path / "cutover")
+    adapter = ProductionLedgerIntentWriterAdapter(
+        SandboxLedgerIntentWriter(
+            tmp_path / "boundary-ledger.jsonl", sandbox_io_enabled=True
+        ),
+        backend_binding=ProductionLedgerBackendBinding.observe_current_owner(),
+    )
+    contract = ProductionWriterCutoverContract.inspect(adapter)
+    return cutover, contract, WriterRegistrationBoundaryProof.bind(
+        contract=contract,
+        cutover_proof=cutover,
+        expected_cutover_proof_sha256=cutover.proof_sha256,
+        deployed_commit_sha=DEPLOYED_COMMIT_SHA,
+        expected_deployed_commit_sha=DEPLOYED_COMMIT_SHA,
+        rollback_receipt_sha256=cutover.entrypoint.rollback_receipt_sha256,
+        current_ledger_file_sha256=(
+            cutover.coordinator.recovered_ledger_file_sha256
+        ),
+        current_state_file_sha256=(
+            cutover.coordinator.recovered_state_file_sha256
+        ),
+    )
+
+
+def test_registration_boundary_binds_exact_disabled_cutover_evidence(tmp_path):
+    cutover, contract, proof = _registration_boundary(tmp_path)
+    payload = proof.to_dict()
+
+    assert proof.contract_sha256 == contract.contract_sha256
+    assert proof.cutover_proof_sha256 == cutover.proof_sha256
+    assert proof.deployed_commit_sha == DEPLOYED_COMMIT_SHA
+    assert set(proof.remaining_blockers) == {
+        "independent_cutover_review",
+        "runtime_single_writer_registration",
+    }
+    assert proof.boundary_evidence_complete is True
+    assert proof.registration_authorized is False
+    assert payload["runtime_registration"] is False
+    assert payload["production_writes"] is False
+    assert payload["state_store_commit_authority"] is False
+    assert payload["order_authority"] is False
+    assert payload["activation_performed"] is False
+
+
+def test_registration_boundary_is_deterministic(tmp_path):
+    first = _registration_boundary(tmp_path / "first")[2]
+    second = _registration_boundary(tmp_path / "second")[2]
+
+    assert first == second
+    assert first.proof_sha256 == second.proof_sha256
+
+
+@pytest.mark.parametrize(
+    ("override", "message"),
+    (
+        ({"expected_cutover_proof_sha256": "f" * 64}, "bundle drifted"),
+        ({"expected_deployed_commit_sha": "8" * 40}, "commit drifted"),
+        ({"rollback_receipt_sha256": "a" * 64}, "rollback receipt drifted"),
+        ({"current_ledger_file_sha256": "b" * 64}, "ledger or StateStore"),
+        ({"current_state_file_sha256": "c" * 64}, "ledger or StateStore"),
+    ),
+)
+def test_registration_boundary_rejects_exact_boundary_drift(
+    tmp_path, override, message
+):
+    cutover, contract, _ = _registration_boundary(tmp_path)
+    arguments = {
+        "contract": contract,
+        "cutover_proof": cutover,
+        "expected_cutover_proof_sha256": cutover.proof_sha256,
+        "deployed_commit_sha": DEPLOYED_COMMIT_SHA,
+        "expected_deployed_commit_sha": DEPLOYED_COMMIT_SHA,
+        "rollback_receipt_sha256": cutover.entrypoint.rollback_receipt_sha256,
+        "current_ledger_file_sha256": (
+            cutover.coordinator.recovered_ledger_file_sha256
+        ),
+        "current_state_file_sha256": (
+            cutover.coordinator.recovered_state_file_sha256
+        ),
+    }
+    arguments.update(override)
+
+    with pytest.raises(WriterRegistrationRehearsalError, match=message):
+        WriterRegistrationBoundaryProof.bind(**arguments)
+
+
+def test_registration_boundary_rejects_unbound_backend(tmp_path):
+    cutover, _, _ = _registration_boundary(tmp_path)
+    unbound = ProductionWriterCutoverContract.inspect(
+        ProductionLedgerIntentWriterAdapter(
+            SandboxLedgerIntentWriter(
+                tmp_path / "unbound.jsonl", sandbox_io_enabled=True
+            )
+        )
+    )
+
+    with pytest.raises(
+        WriterRegistrationRehearsalError, match="observational backend"
+    ):
+        WriterRegistrationBoundaryProof.bind(
+            contract=unbound,
+            cutover_proof=cutover,
+            expected_cutover_proof_sha256=cutover.proof_sha256,
+            deployed_commit_sha=DEPLOYED_COMMIT_SHA,
+            expected_deployed_commit_sha=DEPLOYED_COMMIT_SHA,
+            rollback_receipt_sha256=cutover.entrypoint.rollback_receipt_sha256,
+            current_ledger_file_sha256=(
+                cutover.coordinator.recovered_ledger_file_sha256
+            ),
+            current_state_file_sha256=(
+                cutover.coordinator.recovered_state_file_sha256
+            ),
+        )
+
+
+def test_registration_boundary_descriptor_is_inactive():
+    descriptor = WriterRegistrationBoundaryProof.descriptor()
+    assert descriptor["combined_cutover_proof_required"] is True
+    assert descriptor["exact_deployed_commit_required"] is True
+    assert descriptor["rollback_receipt_required"] is True
+    assert descriptor["exact_ledger_state_boundary_required"] is True
+    assert descriptor["registration_authorized"] is False
+    assert descriptor["runtime_registration"] is False
+    assert descriptor["production_writes"] is False
+    assert descriptor["order_authority"] is False
+    assert descriptor["activation_performed"] is False

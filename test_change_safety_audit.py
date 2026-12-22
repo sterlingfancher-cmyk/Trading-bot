@@ -42,6 +42,14 @@ class ChangeSafetyAuditTests(unittest.TestCase):
         )
         self.assertIn("test_issue84_entrypoint_canary_parity.py", entrypoint_tests)
 
+        registration_tests = planned_regressions(
+            ("trading/writer_registration_rehearsal.py",)
+        )
+        self.assertIn(
+            "test_issue84_writer_registration_rehearsal.py",
+            registration_tests,
+        )
+
     def test_runner_observability_change_selects_runtime_audits(self) -> None:
         tests = planned_regressions(("fast_self_check_override.py",))
         self.assertIn("test_self_check_runtime_classification.py", tests)

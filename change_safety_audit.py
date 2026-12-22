@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-VERSION = "change-safety-audit-2026-12-21-v21-issue84-recovery-proof"
+VERSION = "change-safety-audit-2026-12-22-v22-registration-boundary"
 
 CORE_TESTS = (
     "test_architecture_stage_b.py",
@@ -26,6 +26,7 @@ CORE_TESTS = (
     "test_issue84_atomic_transaction_journal.py",
     "test_issue84_ledger_evidence_adapter.py",
     "test_issue84_entrypoint_canary_parity.py",
+    "test_issue84_writer_registration_rehearsal.py",
 )
 RUNTIME_TESTS = (
     "test_runtime_shadow_capture.py",
@@ -64,6 +65,7 @@ PYTEST_REGRESSION_TESTS = frozenset(
         "test_issue84_atomic_transaction_journal.py",
         "test_issue84_ledger_evidence_adapter.py",
         "test_issue84_entrypoint_canary_parity.py",
+        "test_issue84_writer_registration_rehearsal.py",
         "test_entry_pipeline_xray_state_safety.py",
     )
 )
@@ -168,6 +170,8 @@ def _is_single_owner_transaction_path(path: str) -> bool:
         "test_issue84_ledger_evidence_adapter.py",
         "test_issue84_entrypoint_canary_parity.py",
         "entrypoint_canary_parity.py",
+        "writer_registration_rehearsal.py",
+        "test_issue84_writer_registration_rehearsal.py",
     }
 
 
