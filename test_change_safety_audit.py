@@ -50,6 +50,9 @@ class ChangeSafetyAuditTests(unittest.TestCase):
             registration_tests,
         )
 
+        review_tests = planned_regressions(("trading/writer_cutover_review.py",))
+        self.assertIn("test_issue84_writer_cutover_review.py", review_tests)
+
     def test_runner_observability_change_selects_runtime_audits(self) -> None:
         tests = planned_regressions(("fast_self_check_override.py",))
         self.assertIn("test_self_check_runtime_classification.py", tests)
