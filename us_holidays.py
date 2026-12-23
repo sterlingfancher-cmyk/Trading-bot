@@ -114,3 +114,38 @@ def is_us_equity_holiday(dt) -> bool:
     candidates.update(holidays_for_year(year + 1))
 
     return d in candidates
+
+
+# Published NYSE core equities schedule, not options or extended sessions.
+# Refresh when the exchange publishes additional years:
+# https://www.nyse.com/trade/hours-calendars
+_NYSE_EARLY_CLOSES = frozenset({
+    date(2026, 11, 27),
+    date(2026, 12, 24),
+    date(2027, 11, 26),
+    date(2028, 7, 3),
+    date(2028, 11, 24),
+})
+
+
+def scheduled_equity_close(reference, configured_hour, configured_minute):
+    """Cap the configured session close at the exchange's published early close."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    configured_close = reference.replace(
+        hour=configured_hour, minute=configured_minute, second=0, microsecond=0,
+    )
+    exchange_zone = ZoneInfo("America/New_York")
+    # Legacy clocks can fall back to naive Chicago wall time.
+    local_zone = reference.tzinfo or ZoneInfo("America/Chicago")
+    aware_reference = reference if reference.tzinfo is not None else reference.replace(tzinfo=local_zone)
+    exchange_date = aware_reference.astimezone(exchange_zone).date()
+    if exchange_date not in _NYSE_EARLY_CLOSES:
+        return configured_close
+    early_close = datetime(
+        exchange_date.year, exchange_date.month, exchange_date.day, 13, tzinfo=exchange_zone,
+    ).astimezone(local_zone)
+    if reference.tzinfo is None:
+        early_close = early_close.replace(tzinfo=None)
+    return min(configured_close, early_close)

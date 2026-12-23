@@ -23,6 +23,8 @@ import time
 import traceback
 from typing import Any, Dict, List, Tuple
 
+from us_holidays import scheduled_equity_close
+
 VERSION = "runner-safety-price-timeout-2026-05-11"
 
 PRICE_CACHE_TTL_SECONDS = int(os.environ.get("PRICE_CACHE_TTL_SECONDS", "120"))
@@ -274,9 +276,9 @@ def _market_clock(core: Any) -> Dict[str, Any]:
         close_hour = int(getattr(core, "REGULAR_CLOSE_HOUR", 15))
         close_minute = int(getattr(core, "REGULAR_CLOSE_MINUTE", 0))
         regular_open = now.replace(hour=open_hour, minute=open_minute, second=0, microsecond=0)
-        regular_close = now.replace(hour=close_hour, minute=close_minute, second=0, microsecond=0)
+        regular_close = scheduled_equity_close(now, close_hour, close_minute)
         is_weekday = now.weekday() < 5
-        is_open = bool(is_weekday and regular_open <= now <= regular_close)
+        is_open = bool(is_weekday and regular_open <= now < regular_close)
         return {
             "is_open": is_open,
             "now_local": now.strftime("%Y-%m-%d %H:%M:%S %Z") if hasattr(now, "strftime") else str(now),

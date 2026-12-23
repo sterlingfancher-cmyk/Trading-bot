@@ -26,6 +26,8 @@ import os
 import time
 from typing import Any, Dict, Iterable, List, Tuple
 
+from us_holidays import scheduled_equity_close
+
 try:
     import pytz
 except Exception:  # pragma: no cover
@@ -87,14 +89,14 @@ def _today_key() -> str:
 def _market_clock() -> Dict[str, Any]:
     now = _now_local()
     open_dt = now.replace(hour=REGULAR_OPEN_HOUR, minute=REGULAR_OPEN_MINUTE, second=0, microsecond=0)
-    close_dt = now.replace(hour=REGULAR_CLOSE_HOUR, minute=REGULAR_CLOSE_MINUTE, second=0, microsecond=0)
+    close_dt = scheduled_equity_close(now, REGULAR_CLOSE_HOUR, REGULAR_CLOSE_MINUTE)
     is_weekday = now.weekday() < 5
-    is_open = bool(is_weekday and open_dt <= now <= close_dt)
+    is_open = bool(is_weekday and open_dt <= now < close_dt)
     if not is_weekday:
         reason = "weekend"
     elif now < open_dt:
         reason = "before_regular_session"
-    elif now > close_dt:
+    elif now >= close_dt:
         reason = "after_regular_session"
     else:
         reason = "regular_session"
