@@ -1,0 +1,139 @@
+from dataclasses import replace
+from hashlib import sha256
+
+import pytest
+
+from test_issue84_writer_registration_rehearsal import _registration_boundary
+from trading.writer_cutover_review import (
+    ExactHeadWorkflowEvidence,
+    IndependentCutoverReviewArtifact,
+    REQUIRED_WORKFLOWS,
+    WriterCutoverReviewError,
+)
+
+
+PR_HEAD = "8" * 40
+MAIN_HEAD = "9" * 40
+CLEAN_DEPLOYMENT_ID = "11111111-1111-4111-8111-111111111111"
+SPLENDID_DEPLOYMENT_ID = "22222222-2222-4222-8222-222222222222"
+
+
+def _workflows(*, main_head=MAIN_HEAD, conclusion="success"):
+    rows = []
+    run_id = 100
+    for event, head in (("pull_request", PR_HEAD), ("push", main_head)):
+        for name in REQUIRED_WORKFLOWS:
+            rows.append(
+                ExactHeadWorkflowEvidence(
+                    name=name,
+                    run_id=run_id,
+                    event=event,
+                    head_sha=head,
+                    conclusion=conclusion,
+                )
+            )
+            run_id += 1
+    return tuple(rows)
+
+
+def _review(tmp_path, **overrides):
+    boundary = _registration_boundary(tmp_path)[2]
+    arguments = {
+        "boundary": boundary,
+        "reviewed_diff_sha256": sha256(b"four-file-reviewed-diff").hexdigest(),
+        "pull_request_head_sha": PR_HEAD,
+        "merged_main_sha": MAIN_HEAD,
+        "clean_deployed_sha": MAIN_HEAD,
+        "splendid_deployed_sha": MAIN_HEAD,
+        "clean_deployment_id": CLEAN_DEPLOYMENT_ID,
+        "splendid_deployment_id": SPLENDID_DEPLOYMENT_ID,
+        "workflow_evidence": _workflows(),
+        "exact_diff_reviewed": True,
+        "unresolved_review_threads": 0,
+    }
+    arguments.update(overrides)
+    return IndependentCutoverReviewArtifact.bind(**arguments)
+
+
+def test_review_binds_exact_inactive_boundary_and_deployment_parity(tmp_path):
+    review = _review(tmp_path)
+    payload = review.to_dict()
+
+    assert review.state == "reviewed_inactive"
+    assert review.independent_review_completed is True
+    assert review.deployment_parity_passed is True
+    assert review.remaining_blockers == ("runtime_single_writer_registration",)
+    assert len(review.workflow_evidence) == 8
+    assert payload["runtime_single_writer_registration_proven"] is False
+    assert payload["registration_authorized"] is False
+    assert payload["runtime_registration"] is False
+    assert payload["production_writes"] is False
+    assert payload["state_store_commit_authority"] is False
+    assert payload["order_authority"] is False
+    assert payload["activation_performed"] is False
+
+
+def test_review_is_deterministic(tmp_path):
+    first = _review(tmp_path / "first")
+    second = _review(tmp_path / "second")
+    assert first == second
+    assert first.review_sha256 == second.review_sha256
+
+
+@pytest.mark.parametrize(
+    ("override", "message"),
+    (
+        ({"merged_main_sha": "7" * 40}, "registration boundary drifted"),
+        ({"clean_deployed_sha": "7" * 40}, "deployed SHA parity"),
+        ({"splendid_deployed_sha": "7" * 40}, "deployed SHA parity"),
+        ({"exact_diff_reviewed": False}, "evidence is incomplete"),
+        ({"unresolved_review_threads": 1}, "evidence is incomplete"),
+        ({"workflow_evidence": _workflows()[:-1]}, "workflow evidence is incomplete"),
+        (
+            {"workflow_evidence": _workflows(main_head="7" * 40)},
+            "workflow head drifted",
+        ),
+    ),
+)
+def test_review_rejects_boundary_gate_or_deployment_drift(tmp_path, override, message):
+    with pytest.raises(WriterCutoverReviewError, match=message):
+        _review(tmp_path, **override)
+
+
+def test_workflow_evidence_rejects_failed_or_unknown_check():
+    with pytest.raises(WriterCutoverReviewError, match="did not succeed"):
+        ExactHeadWorkflowEvidence(
+            name=REQUIRED_WORKFLOWS[0],
+            run_id=1,
+            event="push",
+            head_sha=MAIN_HEAD,
+            conclusion="failure",
+        )
+    with pytest.raises(WriterCutoverReviewError, match="unexpected"):
+        ExactHeadWorkflowEvidence(
+            name="combined status",
+            run_id=1,
+            event="push",
+            head_sha=MAIN_HEAD,
+        )
+
+
+def test_review_rejects_authority_or_digest_forgery(tmp_path):
+    review = _review(tmp_path)
+    with pytest.raises(WriterCutoverReviewError, match="runtime authority"):
+        replace(review, runtime_registration=True, review_sha256="")
+    with pytest.raises(WriterCutoverReviewError, match="digest mismatch"):
+        replace(review, review_sha256="f" * 64)
+
+
+def test_review_descriptor_is_inactive():
+    descriptor = IndependentCutoverReviewArtifact.descriptor()
+    assert descriptor["registration_boundary_required"] is True
+    assert descriptor["pr_and_push_exact_head_workflows_required"] is True
+    assert descriptor["clean_splendid_deployment_parity_required"] is True
+    assert descriptor["runtime_single_writer_registration_proven"] is False
+    assert descriptor["registration_authorized"] is False
+    assert descriptor["runtime_registration"] is False
+    assert descriptor["production_writes"] is False
+    assert descriptor["order_authority"] is False
+    assert descriptor["activation_performed"] is False
