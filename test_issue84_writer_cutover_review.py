@@ -4,8 +4,10 @@ from hashlib import sha256
 import pytest
 
 from test_issue84_writer_registration_rehearsal import _registration_boundary
+from trading.ledger_writer_contract import CURRENT_OWNER, PRODUCTION_ADAPTER_INTERFACE
 from trading.writer_cutover_review import (
     ExactHeadWorkflowEvidence,
+    InactiveWriterRegistrationPlan,
     IndependentCutoverReviewArtifact,
     REQUIRED_WORKFLOWS,
     WriterCutoverReviewError,
@@ -137,3 +139,46 @@ def test_review_descriptor_is_inactive():
     assert descriptor["production_writes"] is False
     assert descriptor["order_authority"] is False
     assert descriptor["activation_performed"] is False
+
+
+def _plan(tmp_path, **review_overrides):
+    rehearsal, _, boundary = _registration_boundary(tmp_path / "bundle")
+    review = _review(tmp_path / "review", boundary=boundary, **review_overrides)
+    return InactiveWriterRegistrationPlan(review, boundary, rehearsal)
+
+
+def test_registration_plan_retains_current_owner_and_resumes_exactly(tmp_path):
+    payload = _plan(tmp_path / "first").to_dict()
+    rebuilt = _plan(tmp_path / "restart")
+    assert rebuilt.verify_resume(payload["plan_sha256"]) == payload
+    assert payload["candidate_interface"] == PRODUCTION_ADAPTER_INTERFACE
+    assert payload["current_ledger_owner"] == CURRENT_OWNER
+    assert payload["default_restart_owner"] == CURRENT_OWNER
+    assert payload["rollback_target_owner"] == CURRENT_OWNER
+    assert payload["rollback_default_armed"] is True
+    assert payload["remaining_blockers"] == ("runtime_single_writer_registration",)
+    for key in (
+        "candidate_registered", "runtime_registration", "registration_authorized",
+        "production_writes", "state_store_commit_authority", "order_authority",
+        "activation_performed",
+    ):
+        assert payload[key] is False
+
+
+def test_registration_plan_rejects_replaced_review_on_resume(tmp_path):
+    payload = _plan(tmp_path / "first").to_dict()
+    replaced = _plan(tmp_path / "restart", reviewed_diff_sha256="a" * 64)
+    with pytest.raises(WriterCutoverReviewError, match="saved registration plan drifted"):
+        replaced.verify_resume(payload["plan_sha256"])
+
+
+def test_registration_plan_rejects_boundary_or_rehearsal_substitution(tmp_path):
+    plan = _plan(tmp_path)
+    other_boundary = replace(plan.boundary, state_file_sha256="f" * 64, proof_sha256="")
+    with pytest.raises(WriterCutoverReviewError, match="reviewed registration boundary drifted"):
+        replace(plan, boundary=other_boundary)
+    other_rehearsal = replace(plan.rehearsal, version="different-rehearsal", proof_sha256="")
+    with pytest.raises(WriterCutoverReviewError, match="reviewed disposable rehearsal drifted"):
+        replace(plan, rehearsal=other_rehearsal)
+    with pytest.raises(WriterCutoverReviewError, match="requires typed evidence"):
+        replace(plan, rehearsal=dict(plan.rehearsal.to_dict()))
