@@ -14,7 +14,12 @@ import re
 from types import MappingProxyType
 from typing import Any, Mapping
 
-from trading.ledger_writer_contract import AUTHORITY
+from trading.entrypoint_canary_parity import Issue84DisposableCutoverProof
+from trading.ledger_writer_contract import (
+    AUTHORITY,
+    CURRENT_OWNER,
+    PRODUCTION_ADAPTER_INTERFACE,
+)
 from trading.writer_registration_rehearsal import WriterRegistrationBoundaryProof
 
 
@@ -293,3 +298,74 @@ class IndependentCutoverReviewArtifact:
                 "version": VERSION,
             }
         )
+
+
+@dataclass(frozen=True)
+class InactiveWriterRegistrationPlan:
+    """Bind the reviewed bundle to a default-off paper registration plan.
+
+    This describes a disposition, not an operation: no backend, path, callback,
+    or authority-bearing token can be supplied. The underlying disposable proof
+    (not the plan) exercised the coordinator restart and rollback canary.
+    """
+
+    review: IndependentCutoverReviewArtifact
+    boundary: WriterRegistrationBoundaryProof
+    rehearsal: Issue84DisposableCutoverProof
+
+    def __post_init__(self) -> None:
+        review, boundary, rehearsal = self.review, self.boundary, self.rehearsal
+        if not (
+            isinstance(review, IndependentCutoverReviewArtifact)
+            and isinstance(boundary, WriterRegistrationBoundaryProof)
+            and isinstance(rehearsal, Issue84DisposableCutoverProof)
+        ):
+            raise WriterCutoverReviewError("registration plan requires typed evidence")
+        if (
+            review.registration_boundary_sha256 != boundary.proof_sha256
+            or review.merged_main_sha != boundary.deployed_commit_sha
+            or review.candidate_interface != boundary.candidate_interface
+            or boundary.candidate_interface != PRODUCTION_ADAPTER_INTERFACE
+        ):
+            raise WriterCutoverReviewError("reviewed registration boundary drifted")
+        if (
+            boundary.cutover_proof_sha256 != rehearsal.proof_sha256
+            or boundary.rollback_receipt_sha256
+            != rehearsal.entrypoint.rollback_receipt_sha256
+            or boundary.ledger_file_sha256
+            != rehearsal.coordinator.recovered_ledger_file_sha256
+            or boundary.state_file_sha256
+            != rehearsal.coordinator.recovered_state_file_sha256
+        ):
+            raise WriterCutoverReviewError("reviewed disposable rehearsal drifted")
+
+    def to_dict(self) -> Mapping[str, Any]:
+        payload = {
+            "version": "stable-paper-core-v3-inactive-registration-plan-v1",
+            "review_sha256": self.review.review_sha256,
+            "registration_boundary_sha256": self.boundary.proof_sha256,
+            "rehearsal_sha256": self.rehearsal.proof_sha256,
+            "reviewed_main_sha": self.review.merged_main_sha,
+            "current_ledger_owner": CURRENT_OWNER,
+            "default_restart_owner": CURRENT_OWNER,
+            "rollback_target_owner": CURRENT_OWNER,
+            "rollback_default_armed": True,
+            "candidate_interface": self.review.candidate_interface,
+            "candidate_registered": False,
+            "remaining_blockers": self.review.remaining_blockers,
+            "authority": AUTHORITY,
+            "runtime_registration": False,
+            "registration_authorized": False,
+            "production_writes": False,
+            "state_store_commit_authority": False,
+            "order_authority": False,
+            "activation_performed": False,
+        }
+        return MappingProxyType({**payload, "plan_sha256": _digest(payload)})
+
+    def verify_resume(self, expected_plan_sha256: str) -> Mapping[str, Any]:
+        """Check an exact saved plan digest; never restore runtime ownership."""
+        payload = self.to_dict()
+        if payload["plan_sha256"] != expected_plan_sha256:
+            raise WriterCutoverReviewError("saved registration plan drifted")
+        return payload
