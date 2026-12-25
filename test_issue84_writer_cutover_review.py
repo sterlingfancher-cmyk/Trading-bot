@@ -16,7 +16,7 @@ from trading.writer_cutover_review import (
 
 PR_HEAD = "8" * 40
 MAIN_HEAD = "9" * 40
-CLEAN_DEPLOYMENT_ID = "11111111-1111-4111-8111-111111111111"
+CLEAN_DEPLOYMENT_ID = "a1111111-1111-4111-8111-111111111111"
 SPLENDID_DEPLOYMENT_ID = "22222222-2222-4222-8222-222222222222"
 
 
@@ -80,6 +80,18 @@ def test_review_is_deterministic(tmp_path):
     second = _review(tmp_path / "second")
     assert first == second
     assert first.review_sha256 == second.review_sha256
+
+
+def test_review_rejects_reused_run_id_across_distinct_evidence_slots(tmp_path):
+    rows = _workflows()
+    reused = replace(rows[-1], run_id=rows[0].run_id)
+    with pytest.raises(WriterCutoverReviewError, match="workflow run IDs must be distinct"):
+        _review(tmp_path, workflow_evidence=(*rows[:-1], reused))
+
+
+def test_review_rejects_one_deployment_claimed_for_both_services(tmp_path):
+    with pytest.raises(WriterCutoverReviewError, match="deployment IDs must be distinct"):
+        _review(tmp_path, splendid_deployment_id=CLEAN_DEPLOYMENT_ID.upper())
 
 
 @pytest.mark.parametrize(

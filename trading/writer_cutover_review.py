@@ -170,6 +170,8 @@ class IndependentCutoverReviewArtifact:
             if not _DEPLOYMENT_ID.fullmatch(value):
                 raise WriterCutoverReviewError(f"{name} must be an exact deployment id")
             object.__setattr__(self, name, value)
+        if self.clean_deployment_id == self.splendid_deployment_id:
+            raise WriterCutoverReviewError("Clean/Splendid deployment IDs must be distinct")
         if not (
             self.clean_deployed_sha
             == self.splendid_deployed_sha
@@ -196,6 +198,8 @@ class IndependentCutoverReviewArtifact:
         observed_pairs = {(row.event, row.name) for row in evidence}
         if observed_pairs != expected_pairs or len(evidence) != len(expected_pairs):
             raise WriterCutoverReviewError("exact-head workflow evidence is incomplete")
+        if len({row.run_id for row in evidence}) != len(evidence):
+            raise WriterCutoverReviewError("exact-head workflow run IDs must be distinct")
         for row in evidence:
             expected_head = (
                 self.pull_request_head_sha
