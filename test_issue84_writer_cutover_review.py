@@ -1,11 +1,18 @@
 from dataclasses import replace
 from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
 from test_issue84_writer_registration_rehearsal import _registration_boundary
+from trading.ledger_writer_contract import CURRENT_OWNER, PRODUCTION_ADAPTER_INTERFACE
 from trading.writer_cutover_review import (
     ExactHeadWorkflowEvidence,
+    InactiveWriterRegistrationPlan,
     IndependentCutoverReviewArtifact,
     REQUIRED_WORKFLOWS,
     WriterCutoverReviewError,
@@ -14,7 +21,7 @@ from trading.writer_cutover_review import (
 
 PR_HEAD = "8" * 40
 MAIN_HEAD = "9" * 40
-CLEAN_DEPLOYMENT_ID = "11111111-1111-4111-8111-111111111111"
+CLEAN_DEPLOYMENT_ID = "a1111111-1111-4111-8111-111111111111"
 SPLENDID_DEPLOYMENT_ID = "22222222-2222-4222-8222-222222222222"
 
 
@@ -80,6 +87,18 @@ def test_review_is_deterministic(tmp_path):
     assert first.review_sha256 == second.review_sha256
 
 
+def test_review_rejects_reused_run_id_across_distinct_evidence_slots(tmp_path):
+    rows = _workflows()
+    reused = replace(rows[-1], run_id=rows[0].run_id)
+    with pytest.raises(WriterCutoverReviewError, match="workflow run IDs must be distinct"):
+        _review(tmp_path, workflow_evidence=(*rows[:-1], reused))
+
+
+def test_review_rejects_one_deployment_claimed_for_both_services(tmp_path):
+    with pytest.raises(WriterCutoverReviewError, match="deployment IDs must be distinct"):
+        _review(tmp_path, splendid_deployment_id=CLEAN_DEPLOYMENT_ID.upper())
+
+
 @pytest.mark.parametrize(
     ("override", "message"),
     (
@@ -137,3 +156,84 @@ def test_review_descriptor_is_inactive():
     assert descriptor["production_writes"] is False
     assert descriptor["order_authority"] is False
     assert descriptor["activation_performed"] is False
+
+
+def _plan(tmp_path, **review_overrides):
+    rehearsal, _, boundary = _registration_boundary(tmp_path / "bundle")
+    review = _review(tmp_path / "review", boundary=boundary, **review_overrides)
+    return InactiveWriterRegistrationPlan(review, boundary, rehearsal)
+
+
+def test_registration_plan_retains_current_owner_and_resumes_exactly(tmp_path):
+    payload = _plan(tmp_path / "first").to_dict()
+    rebuilt = _plan(tmp_path / "restart")
+    assert rebuilt.verify_resume(payload["plan_sha256"]) == payload
+    assert payload["candidate_interface"] == PRODUCTION_ADAPTER_INTERFACE
+    assert payload["current_ledger_owner"] == CURRENT_OWNER
+    assert payload["default_restart_owner"] == CURRENT_OWNER
+    assert payload["rollback_target_owner"] == CURRENT_OWNER
+    assert payload["rollback_default_armed"] is True
+    assert payload["remaining_blockers"] == ("runtime_single_writer_registration",)
+    for key in (
+        "candidate_registered", "runtime_registration", "registration_authorized",
+        "production_writes", "state_store_commit_authority", "order_authority",
+        "activation_performed",
+    ):
+        assert payload[key] is False
+
+
+def test_registration_plan_rejects_replaced_review_on_resume(tmp_path):
+    payload = _plan(tmp_path / "first").to_dict()
+    replaced = _plan(tmp_path / "restart", reviewed_diff_sha256="a" * 64)
+    with pytest.raises(WriterCutoverReviewError, match="saved registration plan drifted"):
+        replaced.verify_resume(payload["plan_sha256"])
+
+
+def test_registration_plan_resumes_in_fresh_process_without_writes(tmp_path):
+    original = dict(_plan(tmp_path / "original").to_dict())
+    saved = tmp_path / "plan.json"
+    saved.write_text(json.dumps(original), encoding="utf-8")
+    source = Path(__file__).resolve().parent
+    child = subprocess.run(
+        [sys.executable, "-c", """
+import json
+from pathlib import Path
+from test_issue84_writer_cutover_review import _plan
+
+def snapshot():
+    return {p: p.read_bytes() for p in Path('.').rglob('*') if p.is_file()}
+
+plan = _plan(Path('rebuilt'))
+with Path('plan.json').open(encoding='utf-8') as saved:
+    expected = json.load(saved)
+before = snapshot()
+for _ in range(2):
+    result = plan.verify_resume(expected['plan_sha256'])
+    assert json.loads(json.dumps(dict(result))) == expected
+assert snapshot() == before, 'resume changed disposable evidence bytes'
+"""],
+        cwd=tmp_path,
+        env={
+            "PYTHONPATH": os.pathsep.join(
+                (str(source), str(Path(pytest.__file__).resolve().parents[1]))
+            ),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONHASHSEED": "73",
+        },
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert child.returncode == 0, child.stderr
+
+
+def test_registration_plan_rejects_boundary_or_rehearsal_substitution(tmp_path):
+    plan = _plan(tmp_path)
+    other_boundary = replace(plan.boundary, state_file_sha256="f" * 64, proof_sha256="")
+    with pytest.raises(WriterCutoverReviewError, match="reviewed registration boundary drifted"):
+        replace(plan, boundary=other_boundary)
+    other_rehearsal = replace(plan.rehearsal, version="different-rehearsal", proof_sha256="")
+    with pytest.raises(WriterCutoverReviewError, match="reviewed disposable rehearsal drifted"):
+        replace(plan, rehearsal=other_rehearsal)
+    with pytest.raises(WriterCutoverReviewError, match="requires typed evidence"):
+        replace(plan, rehearsal=dict(plan.rehearsal.to_dict()))
