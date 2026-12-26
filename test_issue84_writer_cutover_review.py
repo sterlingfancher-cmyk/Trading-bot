@@ -1,5 +1,10 @@
 from dataclasses import replace
 from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -182,6 +187,44 @@ def test_registration_plan_rejects_replaced_review_on_resume(tmp_path):
     replaced = _plan(tmp_path / "restart", reviewed_diff_sha256="a" * 64)
     with pytest.raises(WriterCutoverReviewError, match="saved registration plan drifted"):
         replaced.verify_resume(payload["plan_sha256"])
+
+
+def test_registration_plan_resumes_in_fresh_process_without_writes(tmp_path):
+    original = dict(_plan(tmp_path / "original").to_dict())
+    saved = tmp_path / "plan.json"
+    saved.write_text(json.dumps(original), encoding="utf-8")
+    source = Path(__file__).resolve().parent
+    child = subprocess.run(
+        [sys.executable, "-c", """
+import json
+from pathlib import Path
+from test_issue84_writer_cutover_review import _plan
+
+def snapshot():
+    return {p: p.read_bytes() for p in Path('.').rglob('*') if p.is_file()}
+
+plan = _plan(Path('rebuilt'))
+with Path('plan.json').open(encoding='utf-8') as saved:
+    expected = json.load(saved)
+before = snapshot()
+for _ in range(2):
+    result = plan.verify_resume(expected['plan_sha256'])
+    assert json.loads(json.dumps(dict(result))) == expected
+assert snapshot() == before, 'resume changed disposable evidence bytes'
+"""],
+        cwd=tmp_path,
+        env={
+            "PYTHONPATH": os.pathsep.join(
+                (str(source), str(Path(pytest.__file__).resolve().parents[1]))
+            ),
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHONHASHSEED": "73",
+        },
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert child.returncode == 0, child.stderr
 
 
 def test_registration_plan_rejects_boundary_or_rehearsal_substitution(tmp_path):
