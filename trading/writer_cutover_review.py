@@ -63,7 +63,7 @@ class ExactHeadWorkflowEvidence:
     def __post_init__(self) -> None:
         if self.name not in REQUIRED_WORKFLOWS:
             raise WriterCutoverReviewError("unexpected cutover-review workflow")
-        if not isinstance(self.run_id, int) or self.run_id <= 0:
+        if type(self.run_id) is not int or self.run_id <= 0:
             raise WriterCutoverReviewError("workflow run id must be positive")
         if self.event not in {"pull_request", "push"}:
             raise WriterCutoverReviewError("workflow event must be exact-head PR or push")
@@ -127,16 +127,16 @@ class IndependentCutoverReviewArtifact:
         ):
             raise WriterCutoverReviewError("cutover review must remain independent and inactive")
         if not all(
-            (
+            value is True for value in (
                 self.independent_review_completed,
                 self.exact_diff_reviewed,
                 self.exact_head_gates_passed,
                 self.deployment_parity_passed,
             )
-        ) or self.unresolved_review_threads != 0:
+        ) or type(self.unresolved_review_threads) is not int or self.unresolved_review_threads != 0:
             raise WriterCutoverReviewError("cutover review evidence is incomplete")
         if any(
-            (
+            value is not False for value in (
                 self.runtime_single_writer_registration_proven,
                 self.registration_authorized,
                 self.runtime_registration,

@@ -119,6 +119,21 @@ def test_review_rejects_boundary_gate_or_deployment_drift(tmp_path, override, me
         _review(tmp_path, **override)
 
 
+@pytest.mark.parametrize("override", (
+    {"exact_diff_reviewed": "false"},
+    {"unresolved_review_threads": False},
+    {"runtime_registration": None},
+))
+def test_review_rejects_nonliteral_gate_values(tmp_path, override):
+    with pytest.raises(WriterCutoverReviewError):
+        replace(_review(tmp_path), review_sha256="", **override)
+
+
+def test_workflow_run_id_cannot_be_a_boolean():
+    with pytest.raises(WriterCutoverReviewError, match="run id"):
+        replace(_workflows()[0], run_id=True)
+
+
 def test_workflow_evidence_rejects_failed_or_unknown_check():
     with pytest.raises(WriterCutoverReviewError, match="did not succeed"):
         ExactHeadWorkflowEvidence(
