@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -132,6 +133,14 @@ def test_review_rejects_nonliteral_gate_values(tmp_path, override):
 def test_workflow_run_id_cannot_be_a_boolean():
     with pytest.raises(WriterCutoverReviewError, match="run id"):
         replace(_workflows()[0], run_id=True)
+
+
+def test_review_rejects_unvalidated_workflow_row(tmp_path):
+    rows = _workflows()
+    payload = {**rows[0].to_dict(), "conclusion": "failure"}
+    unvalidated = SimpleNamespace(**payload, to_dict=lambda: payload)
+    with pytest.raises(WriterCutoverReviewError, match="typed workflow evidence"):
+        _review(tmp_path, workflow_evidence=(unvalidated, *rows[1:]))
 
 
 def test_workflow_evidence_rejects_failed_or_unknown_check():

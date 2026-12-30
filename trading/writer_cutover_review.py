@@ -184,9 +184,12 @@ class IndependentCutoverReviewArtifact:
                 "cutover review must retain runtime single-writer registration blocker"
             )
         object.__setattr__(self, "remaining_blockers", blockers)
+        rows = tuple(self.workflow_evidence)
+        if any(type(row) is not ExactHeadWorkflowEvidence for row in rows):
+            raise WriterCutoverReviewError("cutover review requires typed workflow evidence")
         evidence = tuple(
             sorted(
-                self.workflow_evidence,
+                rows,
                 key=lambda row: (row.event, row.name, row.run_id),
             )
         )
