@@ -1,14 +1,577 @@
-# Project Handoff — start here (December 1, 2026, Central)
+# Project handoff — 2027-01-01 CST
+
+## Issue #84 — exact release decision, not a CI rerun
+
+- [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344) remains open at `8e592ff735947293b0648a7a9392ef9eac87802b` against unchanged main `cb15e5fd6a6443c746df82d3d93becb348f20129`; two technical COMMENT reviews, zero approvals and zero review threads observed. No HEAD/base drift or new change request. Today's work reviewed release authority and staged the decision below; no code change, duplicate test, workflow trigger, merge, deployment, activation or new settled acceptance.
+- **Satisfied pre-merge technical gate:** [VALIDATION_POLICY.md — Mandatory Exact-Head Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/blob/cb15e5fd6a6443c746df82d3d93becb348f20129/VALIDATION_POLICY.md#mandatory-exact-head-change-safety-audit) requires passing Change Safety at the exact PR head; the Dec 31 handoff already confirms [that run](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464524), the other exact-head workflows including hosted startup, and the skipped PR runtime snapshot. Reuse these results only while head/base are unchanged. Dec 31 reported main protected=false, empty ruleset listing, and inaccessible detailed protection; today's operational hold is not a claim that GitHub branch protection rejected the PR. No override inferred.
+- **Outstanding for this candidate:** the Dec 31 release instruction requires independent review; no acceptance by a non-author was observed. Repository owner account `sterlingfancher-cmyk` has verified admin permission, but admin is not independent approval. The smallest next safe step is for the owner to designate an authorized reviewer who did not author the change to review the exact diff, confirm no app wiring/writer authority and record an independent acceptance or concrete findings on #344. This is ordinary review, not a time-sensitive owner alert. Preserve the green head; fix only demonstrated issues and revalidate only if head/base or relevant evidence changes.
+- **Separate release decision and consequence:** after independent review, the repository owner or explicitly delegated release authority must confirm whether the specified **inactive, code-only** head can be merged under the standing release gates. Main has previously auto-deployed both services, so a merge can initiate deploys even when the module is inactive. No such exact-head release decision was found. Hold merge/deploy while the governing approvals and applicable reconciliation/release gates are unresolved. If later authorized, verify exact merge-head checks, intended deployment SHA, and settled read-only checks including Splendid `/paper/self-check`; no production writer registration or broker/Clean action is included.
+- **Separate architecture stage:** [#84](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/84) and [#328 milestone 3](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/328) require reviewing the parity/rollback proof and then a separately authorized bounded Splendid paper transition with a single writer and settled lifecycle/restart/risk/accounting acceptance; this run has no activation authority. Do not treat private broker evidence as a prerequisite to continuing isolated code/review; it gates broker reconciliation and Clean retirement. An in-code typed review artifact, two technical comments, and green CI do not themselves supply a release or transition decision.
+
+## Issues #324/#325 — preservation and accountability
+
+- No new runtime, broker, or billing snapshot: Dec 29 deployment/SHA and internal status remain dated prior observations. Broker mode/account attribution, matched order/fill IDs and timestamps, open orders, positions and independent submitters remain unverified; no private evidence re-request. No service was stopped, paused, or reconfigured. The conditional operator pause procedure remains in the handoff for a positively identified submitter; no speculative halt or credentials change.
+- **Dec 1 milestone failed; 0 days remaining, 31 calendar days overdue.** Done: exact release-gate review and owner permission check. Newly tested/deployed/accepted: none. Broker writer attribution/reconciliation, current risk and no-live proof, measured cost reduction, and complete net paper performance remain unaccepted. Preserve the existing checklist and export/restore/rollback plan below; do not estimate an architecture-completion date while independent review, release and settled acceptance are unresolved. No changes to either schedule.
+
+---
+
+# Project handoff — 2026-12-31 CST
+
+## Issue #84 — exact-head verification and technical review
+
+- Existing [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344) remains open at `8e592ff735947293b0648a7a9392ef9eac87802b` against main `cb15e5fd6a6443c746df82d3d93becb348f20129`, unchanged. Verified the exact cumulative +214/-7 diff across `trading/writer_cutover_review.py` and `test_issue84_writer_cutover_review.py`, matched both remote blobs against the local tree, and ran the diff whitespace check. Today's code delta: none. The last code change rejects unvalidated workflow observations before evidence assembly. Targeted import check confirms no application wiring to the candidate module; this is inactive evidence code, not an execution writer.
+- Closed the outstanding Dec 30 verification: four exact PR workflows passed: [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464456); [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464577); [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464648); [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464524). Exact base/head resolution and impact-aware/canonical regressions passed. Both hosted Gunicorn startup steps passed (jobs `163350759513` and `163350765382`); PR runtime snapshot `163351548581` skipped, not deployed acceptance. The 59 focused local passes are Dec 30 evidence; no duplicate test or CI run today.
+- Recorded an [exact-head technical review comment](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344#pullrequestreview-6575520693), not an independent approval. No approval or review threads were present at inspection. No merge, deployment, writer activation or settled production acceptance. Next: hold the verified head and respond to concrete review findings or changed evidence; preserve existing authorization and release gates. Do not create a repeat CI run or additional code changes merely to produce activity.
+
+## Issues #324/#325 — deadline and preservation
+
+- Carry forward, not a new account or runtime read: Dec 29 Railway metadata listed Clean `55033ef0-46e4-4afb-8efd-a44a01791bc8` and Splendid `89373e74-863d-49e4-99fa-e8f79bb557cc` SUCCESS at `cb15e5fd6a6443c746df82d3d93becb348f20129`, rollback listed, and read-only status showed internal position counts 0 and 10. Broker mode and open-order fields were absent/null, not zero. The Oct 27 Alpaca PAPER dashboard, Splendid simulation, and Clean audit are separate accounts or ledger contexts; no comparable P/L follows from them.
+- Still missing: redacted broker account/endpoint binding, matched order/fill/position/open-order evidence against journal/execution IDs and times, and verification of who can independently submit. No fresh broker/risk/accounting/billing read and no repeated request for private evidence. No sole broker writer, absence of live or independent paper orders, billing reduction, or complete net paper results established. Conditional operator-only pause of a positively identified submitter remains documented and unexecuted; no Clean stop, credential change or history edit.
+- **Dec 1 milestone failed; 0 days remaining, 30 days overdue.** Done: exact review and CI verification. Deployed/accepted this run: none. Keep the dated acceptance checklist and preservation-first shutdown/export plan below: preserve volumes and immutable history; capture and hash dated evidence, reconcile or explicitly retain exceptions, verify credential-free restore and rollback, and obtain approval before containment or retirement. No deployment, schedule, strategy, risk, ML, or runtime changes.
+
+---
+
+# Project handoff — 2026-12-30 CST
+
+## Issue #84 — require validated workflow observations
+
+- Existing [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344) advanced from `9b3be2cd53b14a471c097adbb58a09b5ddf13f53` to `8e592ff735947293b0648a7a9392ef9eac87802b`, base/main `cb15e5fd6a6443c746df82d3d93becb348f20129` unchanged. Prior review was a technical comment, not approval; no review threads. Today's two-file delta +13/-1 (`trading/writer_cutover_review.py`, `test_issue84_writer_cutover_review.py`); cumulative PR +214/-7. Published tree `8ac0e41965e2b3f02ee27475ebbeacbfa3d8cff9` matches tested local `5238928bc69c797f3f4f8dc313dc15c58c66c26c`.
+- A lookalike workflow object with a failure conclusion could bypass the observation constructor and count as a required check. The regression reproduced acceptance before the fix. The review artifact now rejects unvalidated row types before sorting or computing its digest. This does not authenticate GitHub artifacts, enable a writer, or change any application path. **59 focused tests passed** (review, rehearsal, change safety); diff check clean.
+- New exact-head CI: [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464648) — in_progress; [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464524) — in_progress; [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464577) — success; [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52775464456) — success. Refactor and Change Safety, including their startup checks, remained pending at this capture. Old head's green CI is not acceptance of this commit. No merge, deploy, writer activation or settled acceptance; next verify outstanding exact-head checks and applicable review/release gates without repeat runs.
+
+## Issues #324/#325 — preservation
+
+- Carried forward the dated Dec 29 Railway deployment and read-only status observations, not a fresh runtime, account, or risk audit. Clean and Splendid were then at `cb15e5fd6a6443c746df82d3d93becb348f20129` with rollback listed, and 0/10 internal positions respectively. Broker fields were absent/null, not zero; Alpaca paper dashboard and the simulations cannot be compared for P/L.
+- Still missing: redacted broker account binding/endpoint, attributed paper submitter, matched dated broker orders/fills/positions/open orders against execution journal, and independent writer inventory. No repeated private evidence request, no source-history or credential change, and no pause or stop. Use the existing operator-only, target-verified pause procedure and preserve pre-state; no bypass or unverified Clean action.
+- **Dec 1 milestone failed; 0 days remaining, 29 days overdue.** Deployed/accepted: none. Preserve the existing checklist and shutdown/export/restore/rollback plan below; no verified broker owner, cost reduction, or complete net paper performance. Do not change either reporting/engineering cadence, strategy, risks, ML, ledger, or runtime.
+
+---
+
+# Project handoff — 2026-12-29 CST
+
+## Issue #84 — exact-head technical review and outstanding CI closed
+
+- [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344) stays open at `9b3be2cd53b14a471c097adbb58a09b5ddf13f53` against unchanged main `cb15e5fd6a6443c746df82d3d93becb348f20129`. Reviewed exact two-file +201/-6 diff; both GitHub blobs match local, and diff check is clean. The change is default-off review/proof code plus tests; tracked Python import search found the review module only in the focused test, not wired to the application. No code change, duplicate test run, or repeat workflow trigger today.
+- The two formerly pending workflows passed; the exact-head four-workflow set is green: [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320723965); [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320724023); [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320723870); [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320724006). Confirmed exact base/head resolution, impact-aware regression with canonical invariants, and both hosted exact Gunicorn startup checks (jobs `161814530919` and `161814531343`). PR runtime snapshot `161815453719` was skipped; this is not settled deployment acceptance. The 58 local tests are Dec 28 evidence, not a new local run.
+- Recorded [technical review comment](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344#pullrequestreview-6546750973) at the exact head, not approval. No independent approval or release authority was observed. No merge, deployment, activation, or new settled acceptance. Next: preserve the green branch, address concrete review findings or new evidence/head drift if any, and re-evaluate applicable approval/release gates before changing main. Do not rerun unchanged tests or make edits solely to advance the date.
+
+## Issues #324/#325 — read-only map and preservation
+
+- Dec 29 ~09:00 CST: Railway read-only metadata lists Clean `55033ef0-46e4-4afb-8efd-a44a01791bc8` and Splendid `89373e74-863d-49e4-99fa-e8f79bb557cc` as SUCCESS at `cb15e5fd6a6443c746df82d3d93becb348f20129`, with rollback listed. GET `/paper/status` returned OK and runner enabled on both, with 0 Clean and 10 Splendid **internal simulated positions** at capture. Open-order and broker-mode fields were absent/null in the selected responses. These counts do not describe Alpaca positions or order permissions. Prior accounting/risk findings remain dated and were not re-audited today.
+- No new broker account/endpoint binding or order/fill IDs/timestamps and journal/execution match; no sole writer established and independent broker orders cannot be excluded. No private evidence re-request. Keep the dated account contexts separate; no P/L, net profitability, or cost reduction inferred. No forbidden endpoints used.
+- Dec 1 milestone **failed; 0 days remaining, 28 days overdue.** No new deployed or accepted item. Preserve the existing acceptance checklist and conditional operator pause/export/restore/rollback runbook below; no pause or shutdown was performed. Targeted operator pause remains conditional on a verified submitter and preserved pre-state/control/rollback; it is not permission to stop Clean, cancel orders, or change credentials. No risk, history, strategy, ML, runner, or schedule changes.
+
+---
+
+# Project handoff — 2026-12-28 CST
+
+## Issue #84 — review metadata fails closed on invalid gate types
+
+- Existing [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344), branch `fix/issue84-reviewed-registration-plan-20261224`, moved from `19b589a6ed404fc3ac559e9ded793e5ad8971a50` to `9b3be2cd53b14a471c097adbb58a09b5ddf13f53`. Main/base `cb15e5fd6a6443c746df82d3d93becb348f20129` was unchanged on inspection. Prior head had no submitted reviews or review threads. Today’s diff: two existing files, +19/-4 (`trading/writer_cutover_review.py`, `test_issue84_writer_cutover_review.py`); cumulative PR +201/-6. Published Git tree `d3d930c24f43dd72f7978d8027c14fdc32888759` matched tested local commit `3a1a163468fa9cd3d7b64ca233aaa2e61f4dbe01`.
+- Reproduced four invalid observations accepted by the previous code: a string "false" as successful review, False as unresolved-thread count, None as a disabled registration flag, and True as a workflow run ID. Review gates and disabled-authority fields now require literal booleans of the expected value; thread count and run ID require integers (not booleans). This validates evidence shape only; it neither authenticates upstream evidence nor grants registration, order or other runtime authority.
+- Four targeted regressions failed before the fix as expected. **58 focused tests passed after it** (cutover review, registration rehearsal, change safety); diff check passed. Exact new-head CI: [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320724023) — in_progress; [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320723965) — success; [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320724006) — in_progress; [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/52320723870) — success. Hosted Gunicorn and the full new-head gate were not yet confirmed at checkpoint. No merge, deployment, runtime activation, or settled production acceptance. Next: confirm current head and applicable review/release gates; do not count the prior head's CI as new-head approval.
+
+## Issues #324/#325 — preservation, unchanged external gate and deadline
+
+- Reused the Dec 26 read-only Railway observations rather than claiming a new capture: Clean `55033ef0-46e4-4afb-8efd-a44a01791bc8` and Splendid `89373e74-863d-49e4-99fa-e8f79bb557cc` both listed SUCCESS at `cb15e5fd6a6443c746df82d3d93becb348f20129` with rollback. Their internal account/ledger snapshots and the Alpaca paper dashboard remain separate dated contexts. No fresh runtime, broker, or billing evidence this run.
+- Exact redacted paper account binding/endpoint, broker submitter, matched order/fill/client IDs and timestamps vs execution journal, open orders/positions and independent submitters remain unverified. Private evidence not requested again. The Dec 24 operator-only pause protocol remains conditional on identifying a submitter and preserving pre-state/rollback; no pause or stop was performed. No stale balance-derived P/L, profitability, or Railway cost savings claim.
+- **Dec 1 milestone failed; 0 days remaining, 27 calendar days overdue.** No new deployed/accepted items. The existing checklist and preservation-first shutdown/export/restore plan are retained below: preserve volumes and ledgers, export and hash complete dated evidence, verify credential-free restore and rollback, keep exceptions explicit, and obtain approval before any containment or compute retirement. No strategy, risk, ML, credentials, runner, ledger, or schedule changes.
+
+---
+
+# Project handoff — 2026-12-26 CST
+
+## Issue #84 — fresh-process resume regression on existing PR #344
+
+- Started from unchanged main `cb15e5fd6a6443c746df82d3d93becb348f20129` and active [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344), prior head `892d294e364fbda53b35c3c5c2d41fef093d6dab`; no submitted reviews or unresolved threads on that head.
+- Published `19b589a6ed404fc3ac559e9ded793e5ad8971a50` to the existing branch `fix/issue84-reviewed-registration-plan-20261224`. Test-only delta: `test_issue84_writer_cutover_review.py`, +43/-0; cumulative PR +182/-2. Published tree `053a1a4794b5d4cb258267f36528fdee2d742d5f` matches tested local commit `2845cd50b08cfef4c1253d89b677ee838fe306fd`.
+- Added a fresh Python process regression using temporary disposable proofs and a serialized plan. The process rebuilds the proof in a separate directory, resumes twice against the saved plan digest, checks the full default-off payload (including restart/rollback owner), and checks every disposable file byte remains unchanged across resume. The child does not receive broker/production credentials. This establishes cross-process determinism and read-only idempotency for plan verification only; it is not a production restart, rollback, or broker proof. No application code changed today.
+- Local focused module: **18 passed**, diff check clean. New exact-head CI: [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51964863591) — success; [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51964863649) — success; [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51964863603) — success; [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51964863612) — success. Both hosted Gunicorn startup steps passed (jobs `160666192627` and `160666192650`); the PR runtime snapshot job was skipped. Prior results apply only to the prior SHA. No merge, deployment, production writer registration, or new settled production acceptance. Next: exact diff and review-state confirmation on this head and applicable approval/release gates; no merge/deploy or activation on CI alone.
+
+## Issues #324/#325 — preservation and deadline
+
+- 2026-12-26 09:00 CST Railway metadata only: Clean `55033ef0-46e4-4afb-8efd-a44a01791bc8` and Splendid `89373e74-863d-49e4-99fa-e8f79bb557cc` remain SUCCESS on main `cb15e5fd6a6443c746df82d3d93becb348f20129`, rollback listed for each. Prior runtime/accounting observations remain dated; not re-polled or claimed as a new audit. No runtime change.
+- Missing broker evidence still prevents assigning even one paper submitter: redacted account binding and endpoint mode; broker IDs, submit/fill times, open orders and positions; matching journal/execution IDs; independent writer inventory. No unchanged private evidence requested. Do not infer no independent orders, a single broker writer, comparable P/L, or savings. Conditional operator pause protocol in the Dec 24 checkpoint remains limited to identifying a submitter, capturing pre-state, using that verified control, and verifying no unauthorized new submissions; no pause or stop performed.
+- **Dec 1 failed; 0 days remaining, 25 days overdue.** No new deployed or accepted item. The consolidation checklist and preservation-first export/restore/rollback plan below remain in force and unexecuted. Keep ledgers and volumes intact; no changes to risk, strategy, ML, credentials, runner, or reporting cadence.
+
+---
+
+# Project handoff — 2026-12-25 CST
+
+## Issue #84 — existing PR #344 review finding fixed; production unchanged
+
+- Current main and PR base: `cb15e5fd6a6443c746df82d3d93becb348f20129`. The other open PR #333 is unrelated. Reviewed prior #344 head `3a546c4902fd75606700a265ad2305941a99319a`; no submitted reviews or unresolved threads were present at that head. This is a technical review by the implementing agent, not independent or owner approval.
+- Found two reproducible acceptance gaps in the evidence consumed by the inactive registration plan: a GitHub workflow run ID could be assigned to two separate required workflow/event slots, and both runtimes could claim the same Railway deployment UUID. Synthetic regressions reproduced both on the pre-fix code (2 failures). Fixed by requiring distinct run IDs and distinct normalized deployment IDs, with no change to the writer, runner, ledger, StateStore or rollback behavior.
+- Fast-forwarded the existing [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344) branch `fix/issue84-reviewed-registration-plan-20261224` to `892d294e364fbda53b35c3c5c2d41fef093d6dab`. Today's delta against the previous PR head is two files, +17/-1; full PR +139/-2. Files: `trading/writer_cutover_review.py` and `test_issue84_writer_cutover_review.py`. Both remote blobs and the published Git tree match tested local commit `4c0aad961b2bb9feade74f854931188828f71566`. Focused review/rehearsal/canary/ledger/change-safety: **88 passed**; diff check clean.
+- New exact-head PR CI: [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51803850506) — success; [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51803850629) — success; [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51803850521) — success; [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51803850501) — success. Dec 24 CI applies only to the superseded head. Both hosted exact Gunicorn steps passed (jobs `160153015215` and `160153015385`); PR runtime-snapshot job `160153431282` was skipped. No merge, deployment, new settled acceptance, writer activation or runtime change. Next: inspect current exact head and review threads and require all mandatory exact-head gates; review approval and applicable release gates still control. Do not use branch CI to claim production or broker acceptance.
+
+## Issues #324/#325 — read-only scope, deadline and preservation
+
+- Dec 25 ~09:02 CST, Railway metadata only: Clean `55033ef0-46e4-4afb-8efd-a44a01791bc8` and Splendid `89373e74-863d-49e4-99fa-e8f79bb557cc` remain SUCCESS on the unchanged main SHA above, with rollback listed. No new deployment occurred. Dec 24 runtime observations (retained below; not sampled again) showed enabled internal runners for both and 0 Clean / 5 Splendid internal positions. Dec 23 settled checks and Clean exceptions are retained as dated evidence, not a fresh health claim.
+- Exact privately attributable Alpaca PAPER order/fill/client IDs, submit timestamps, redacted account binding, broker positions/open orders and the runtime journal/execution match remain missing. Neither ownership nor absence of independent paper orders is proved; historical submit-capable code is not attribution. No additional broker integration was verified. No unchanged private evidence re-request, credentials read, or forbidden runtime endpoint calls.
+- Acceptance stays gated on dated broker vs internal evidence, matched fills/positions and explicit exceptions, risk/accounting/ledger and exact deploy checks, retained-volume restore/rollback, and measured billing impact. Do not compare the account contexts or claim savings/net performance without complete evidence. The preserved Dec 24 pause runbook verifies the internal switch `AUTO_RUN_ENABLED` and pre-state/control/post-check sequence only for an identified internal submitter; it cannot pause independent broker clients or cancel pending broker orders. No pause, stop, or auto-deploy change occurred.
+- Dec 1 milestone **failed: 0 days remaining, 24 days overdue.** No broker reconciliation, verified broker writer, Clean exception resolution, measured cost reduction or complete net paper performance accepted. Preservation-first shutdown/export plan remains recorded but unexecuted: retain both volumes and histories; export/hash the full Clean mount and dated source evidence; verify a credential-free restore, documented exceptions and rollback; only then seek approval for targeted containment or compute retirement. No risk, strategy, ML, history or reporting cadence changes.
+
+---
+
+# Project handoff — 2026-12-24 CST
+
+## Issue #84: default-disabled registration plan published; no merge or deployment
+
+- Exact current main: `cb15e5fd6a6443c746df82d3d93becb348f20129`. Resumed the Dec 23 handoff; the only other open PR was unrelated #333.
+- [PR #344](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/344), branch `fix/issue84-reviewed-registration-plan-20261224`, exact head `3a546c4902fd75606700a265ad2305941a99319a`. Two files, +122/-1: `trading/writer_cutover_review.py` and `test_issue84_writer_cutover_review.py`; both remote blobs match the tested local commit `2bec4c9948f9b91aec903f87de4f601ace423859`.
+- The inactive plan accepts only the exact typed review, boundary and disposable cutover bundle. It binds rollback receipt and restored ledger/StateStore hashes, preserves the canonical ledger append owner as the restart default and rollback target, leaves the candidate unregistered, and rejects substituted review/boundary/rehearsal evidence or a mismatched saved plan digest. The underlying existing disposable tests exercise interruption/restart, idempotent replay, competing transaction rejection and rollback; plan resume itself is only a digest check. No real activation, runtime registration, writer exclusivity or broker ownership is proved.
+- Focused regressions: **86 passed**, including writer cutover review, registration rehearsal, entrypoint/canary, ledger evidence adapter and change-safety selection. `git diff --check` clean. The existing impact-aware selector includes the modified review regression file.
+- At checkpoint publication the exact PR head runs were: [Repository Safety and Performance Audit Validation](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51610202110) — success; [Architecture Debt Regression Gate](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51610202368) — success; [Refactor, Ownership, Configuration, State, Decision, Runtime, Startup, and Research Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51610202111) — success; [Change Safety Audit](https://github.com/sterlingfancher-cmyk/Trading-bot/actions/runs/51610202286) — success. Hosted Gunicorn startup step succeeded in job `159520301087`; the PR runtime snapshot job was skipped, as distinct from deployed acceptance. PR is unmerged, not deployed or runtime-accepted. Next: resume #344 at this SHA, review exact diff and review threads, confirm all mandatory gates on the still-current head and resolve any findings. No merge/deploy while the governing approval/identity gates remain unmet; no production registration.
+
+## Issues #324/#325: read-only deployment identity and preservation
+
+Observation ~09:02 CST. Railway latest deployments and both `GET /paper/deployment-info` responses agreed on main `cb15e5fd6a6443c746df82d3d93becb348f20129`, not PR #344.
+
+| Service identity | Deployment (Railway SUCCESS) | Scope of `GET /paper/status` |
+|---|---|---|
+| Clean — dazzling-dedication / Clean / Trading-bot | `55033ef0-46e4-4afb-8efd-a44a01791bc8` | Internal runner enabled; 0 internal positions |
+| Splendid — splendid-creativity / production / web | `89373e74-863d-49e4-99fa-e8f79bb557cc` | Internal runner enabled; 5 internal positions |
+
+Rollback remains listed by Railway for both. No broker mode, account fingerprint, broker position/open-order count, or order/fill/client ID linkage was exposed by these two routes. These counts are internal and do not show whether broker orders are possible or pending. Dec 23 settled evidence remains separate: Splendid internal audit PASS; Clean retained its halt and accounting/ledger exceptions (not retested or cleared by this run). Dec 23 financial snapshots and the user-verified Alpaca paper dashboard remain distinct dated contexts, not interchangeable P/L. The April source-level Alpaca PAPER submitter and later removal remain documented in the preserved Nov 2 checkpoint; source capability is not deployment/order attribution. No new evidence of another broker integration; independent clients cannot be excluded. No repeated request for unchanged private evidence.
+
+Correction to the Dec 1 conditional pause runbook: at this deployed source, `app.py` and bootstrap/worker registration show that `AUTO_RUN_ENABLED` governs the internal automatic loop; the historical `AUTO_TRADING` label is not a verified switch for it. An operator should first identify the actual submitter and preserve pre-state (exact SHA, mounted volume, runner setting, pending orders and journal/ledger checkpoints). If Clean’s **internal** runner is specifically the confirmed target, after dependency/safety/rollback review, the operator can set only Clean’s `AUTO_RUN_ENABLED=false` and apply on the same approved SHA, verify `/paper/status` reports `auto_runner.enabled=false`, and verify no new auto cycles or unauthorized broker submissions across the next eligible window using the paper broker order history. This does not cancel existing broker orders, block external clients or prove a broker pause. For an external submitter, use its verified owner control only; no external submitter or control was verified today. Do not stop either service or alter credentials to compensate for missing attribution. No pause was performed.
+
+Consolidation acceptance remains: dated authoritative Alpaca paper identity and orders/fills/positions reconciled to runtime journal/execution IDs (including exceptions); explicit verified broker writer/no live authority; exact-SHA internal accounting, ledger and risk acceptance; verified retained-volume backup/restore and rollback; authoritative compute/storage cost baseline and measured post-change cost. Only then seek authorization to remove duplicate auto-deploy/stop Clean compute while retaining its volume. Deployment parity is the only new re-verification here; no savings or performance claim.
+
+**Dec 1 hard review: failed; 0 days remaining, 23 calendar days overdue.** Broker attribution/reconciliation, verified single broker writer/no unintended orders, Clean exceptions, measured cost reduction and complete net paper performance remain unaccepted. The preservation-first shutdown/export plan remains controlling and unexecuted: retain both volumes and histories, export the full Clean mount plus broker/runtime source records and deployment/config metadata, hash/index and verify a credential-free restore, reconcile or retain matching exceptions, confirm rollback and obtain approval before containment or compute retirement. No strategy/ML/risk change, credential change, runtime mutation, halt clear, forced cycle, EOD call, shutdown or reporting cadence change.
+
+---
+
+# Project handoff — 2026-12-23 CST
+
+## Issue #84 isolated paper writer architecture: independent cutover review merged; runtime registration still disabled
+
+Observation window: 2026-12-23 09:00–09:18 CST. Repository source: `sterlingfancher-cmyk/Trading-bot`. Exact accepted main: `cb15e5fd6a6443c746df82d3d93becb348f20129`.
+
+### Concrete engineering completed
+
+- PR #343, `fix/issue84-independent-cutover-review-20261223`, reviewed exact head `33f829ed753817c184b32248e7ab4645b36cb082`, base `3a655665671c20060de24e83e406a4901f3221cf`.
+- Guarded squash merge produced exact main `cb15e5fd6a6443c746df82d3d93becb348f20129`.
+- Exact diff: four files, +442/-1:
+  - new `trading/writer_cutover_review.py`
+  - new `test_issue84_writer_cutover_review.py`
+  - `change_safety_audit.py`
+  - `test_change_safety_audit.py`
+- The inactive typed review artifact consumes the prior `WriterRegistrationBoundaryProof`; binds exact reviewed diff SHA-256, eight named PR/push workflow observations, zero unresolved threads, exact Clean/Splendid deployment IDs, deployed-SHA parity, and the prior boundary/main SHA. It rejects missing/failed/unknown checks, head drift, boundary/main drift, deployment drift, unresolved threads, and authority/digest forgery.
+- It discharges only `independent_cutover_review`. The sole remaining blocker is `runtime_single_writer_registration`.
+- Registration, runtime calls, production writes, StateStore authority, order authority, and activation remain false. No strategy, risk threshold, brokerage, credential, state/history, volume, reporting cadence, Clean runtime, or production writer setting changed.
+
+### Exact validation and provenance
+
+Local source commit before connector publication: `a4f7f39a1cd76cf2084f9a628450fdef5892d175`. Published branch head: `33f829ed753817c184b32248e7ab4645b36cb082`.
+
+Local completed validation:
+
+- focused cutover/registration/entrypoint/ledger suite: 62 passed;
+- all Issue #84 tests: 187 passed plus 21 subtests;
+- change-safety unit suite: 21 passed;
+- exact impact-aware selection: 99 unittest plus 113 pytest passed; exact-head true; zero failures; zero new critical findings;
+- repository validation, config validation, structural audit, ownership audit, typed-config audit, and architecture-debt audit passed with zero new critical/warning findings.
+
+Two local attempts are explicitly not passes:
+
+1. The first broad test collection lacked Flask in the lightweight environment; no test result was claimed.
+2. The exact local Gunicorn declared-dependency smoke remained `loading` in `legacy_wsgi_import` after 93 seconds because sandbox control-server creation returned `EPERM`; it is incomplete, not a pass.
+3. The first change-safety wrapper call supplied the literal string `HEAD` as expected SHA and correctly failed closed on head mismatch; the rerun used the resolved commit and passed.
+
+Exact-head GitHub Actions all succeeded.
+
+PR-head runs:
+
+- Refactor / exact Gunicorn: `51364846869`
+- Repository Safety: `51364846994`
+- Architecture Debt: `51364846828`
+- Change Safety: `51364846975`
+
+Merge-head runs:
+
+- Refactor / runtime snapshot: `51365318447`
+- Repository Safety: `51365318872`
+- Architecture Debt: `51365318888`
+- Change Safety: `51365318508`
+
+Hosted exact Gunicorn job `158695880297` passed. Settled runtime-snapshot job `158696836069` passed and uploaded artifact `17676292821` (zip digest `d64085206fd839763c1ecc8ab92ac30485bda7e19fac90bb2ec43d875a7d4272`). Governed evidence remained `active_pending_forward_observations`, sole blocker `post_start_forward_observations`; bundle digest `4be71b9dc5651a9c23fc963299b9a82910310439765ff3e97ad4f981a13e8c20`.
+
+### Read-only Railway deployment and settled runtime evidence
+
+Both same-repository services independently auto-deployed the merge SHA. Deploy parity does not prove broker-order ownership or a single broker writer.
+
+| Environment | Deployment | Status | Exact commit | Observed |
+|---|---|---:|---|---|
+| Clean | `55033ef0-46e4-4afb-8efd-a44a01791bc8` | SUCCESS | `cb15e5fd6a6443c746df82d3d93becb348f20129` | 2026-12-23 09:11–09:12 CST |
+| Splendid | `89373e74-863d-49e4-99fa-e8f79bb557cc` | SUCCESS | `cb15e5fd6a6443c746df82d3d93becb348f20129` | 2026-12-23 09:11–09:12 CST |
+
+Splendid settled GET-only evidence at 09:17 CST:
+
+- 13/13 read endpoints reachable; snapshot PASS; generated commit equals exact main.
+- self-check, compact audit, accounting, canonical chain, market data, risk and runner passed.
+- canonical rows 361; canonical ledger SHA-256 `ff6d3111c699e56e95319c0baaa5edc9c8559db005fd80975021622d18321cc0`; zero coverage/economic issues.
+- internal simulation cash `11241.444914996517`, equity `13316.27`, positions RKT/AVGO/OKTA.
+- These are internal simulation values, not broker P/L and not comparable to Clean or the Alpaca dashboard.
+
+Clean settled GET-only evidence at 09:18 CST:
+
+- 13/13 read endpoints reachable; deployed sentinel SHA equals exact main.
+- daily audit FAIL; accounting WARN; risk FAIL/halted for preserved daily-loss condition; runner status PASS.
+- legacy canonical rows 55; canonical ledger SHA-256 `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`; 193 coverage issues and 50 economic issues.
+- internal simulation cash/equity `-26064.308324919723` / `-26064.31`; positions empty.
+- canonical chain remains valid; state-write and halt-clear probes remain unauthorized. No repair, reset, stop, pause, or halt clear was performed.
+
+### Broker-to-runtime map: current auditable boundary and gaps
+
+- Clean and Splendid are distinct persisted internal contexts and both can independently receive same-repository deploys.
+- Exact deploy identity is proved for both. Exact Alpaca paper account fingerprint, broker endpoint binding, recent broker order IDs/timestamps, open-order count, broker position match, and broker-order-to-journal/execution ownership are not exposed by the permitted public GET-only runtime evidence.
+- No other broker integration was proved by this run.
+- Therefore broker ownership, absence of unintended paper-order generation, and the production single-writer boundary remain unverified. Do not claim either service placed or did not place the Alpaca orders.
+- Private account evidence remains the unchanged gate for broker reconciliation and Clean retirement. It was not re-requested.
+- Operator-controlled pause remains recommended if the operator cannot independently verify no unintended paper-order generation, but no pause is claimed or performed.
+
+### Small consolidation acceptance checklist
+
+- [x] Dated authoritative internal simulation source captured separately for Clean and Splendid.
+- [ ] Dated authoritative Alpaca paper source with redacted account fingerprint, endpoint mode, positions, open orders, and recent orders/fills.
+- [ ] Exact broker order/fill IDs matched to journal and execution IDs, including ownership by runtime and exceptions.
+- [ ] Broker positions/open orders reconciled to the intended authoritative runtime; no fabricated P/L.
+- [x] Exact deployed-SHA parity for both Railway services.
+- [x] Splendid internal accounting/ledger/risk/runner checks settled at exact SHA.
+- [ ] Clean accounting/ledger exceptions reconciled or formally retained as non-promotable exceptions.
+- [x] Rollback capability retained; no project, service, credential, volume, or history removed.
+- [ ] Monthly Railway cost baseline and projected savings measured from authoritative billing evidence.
+- [ ] Explicit approved single-writer registration/cutover and rollback decision. Code proof exists; runtime registration remains prohibited and disabled.
+- [ ] Only after all gates: propose disabling Clean duplicate auto-deploy and stopping compute while retaining its volume. No such action is authorized or performed.
+
+### Deadline and next executable step
+
+The December 1 review date was missed. As of December 23, the milestone is 22 days overdue with zero days remaining. Broker ownership, broker/internal reconciliation, a verified production single writer, measured cost reduction, and independently verified net paper performance remain incomplete; this is a plain milestone failure, not a profitability claim.
+
+Next bounded engineering step under the December 1 directive: add an inactive, sandbox-only single-writer registration rehearsal/plan that consumes this exact independent-review artifact and proves default-disabled registration, explicit owner identity, restart/idempotency, rollback-to-current-owner, and fail-closed drift handling. It must not register a production writer, invoke order paths, mutate state/history, alter Clean, or activate anything. Private broker evidence remains a separate gate for reconciliation and Clean retirement.
+
+---
+
+# 2026-12-22 09:17 CST — Issue #84 registration-boundary proof merged; exact-head deployment and settled acceptance passed
+
+## Controlling scope and outcome
+
+- Emergency stabilization remains controlling. No strategy, ML, risk-threshold, brokerage, credential, state/history, volume, reporting-automation, Clean-stop, or production-writer activation change was made.
+- December 1 Issue #84 engineering authority was used only for the smallest sandbox-only tested proof behind the accepted observational writer contract.
+- The December 1 review date is missed: 0 days remain and this checkpoint is 21 days overdue. The milestone remains failed because broker order ownership, broker/internal reconciliation, Clean retirement/cost reduction, and independently verified net paper expectancy remain unresolved.
+- Private broker/account evidence was not re-requested. It remains the unchanged gate for broker reconciliation and any Clean retirement.
+
+## Engineering change
+
+- PR #342 `Bind Issue #84 writer registration boundary proof` was opened from `fix/issue84-registration-boundary-proof-20261222`.
+- Exact PR head: `0ad96094c02a80a0962442932d71aca071892f7e`.
+- Exact base: `main` `9421cec879f75f15c1562d8d34559dc87c4d8458`.
+- Exact reviewed diff: four files, +345/-2:
+  - `trading/writer_registration_rehearsal.py`
+  - `test_issue84_writer_registration_rehearsal.py`
+  - `change_safety_audit.py`
+  - `test_change_safety_audit.py`
+- Added `WriterRegistrationBoundaryProof`, which consumes the typed combined disposable cutover/recovery proof and binds its exact bundle digest, exact deployed Git SHA, rollback receipt, recovered ledger file digest, recovered StateStore file digest, and observational production-backend binding.
+- The proof fail-closes on drift of any bound value and remains explicitly incapable of registration, runtime calls, production writes, StateStore commits, orders, or activation.
+- Remaining blockers are deliberately retained: `independent_cutover_review` and `runtime_single_writer_registration`.
+- Change-safety routing now selects the focused registration-boundary regression for future changes to this authority seam.
+
+## Validation and merge
+
+- Focused writer-registration/entrypoint/ledger suite: 50 passed.
+- All Issue #84 tests: 175 passed.
+- Change-safety unit suite: 21 passed.
+- Exact impact-aware regression: 99 unittest + 101 pytest passed.
+- Repository and Railway configuration validation: passed.
+- Structural, ownership, typed-configuration, and debt-growth gates: passed with zero new critical or warning findings.
+- Local exact Gunicorn attempt was **not a pass**:
+  - first attempt failed because the base shell lacked the declared `gunicorn` executable;
+  - dependency-backed retry remained `loading` in `legacy_wsgi_import` for 93 seconds; sandbox control-server creation was denied with `EPERM` and the VIX provider timed out.
+- PR-head exact workflows all passed:
+  - Architecture Debt Regression Gate run 419 (`51090952026`)
+  - Repository Safety and Performance Audit Validation run 642 (`51090952736`)
+  - Change Safety Audit run 523 (`51090952178`)
+  - Refactor/Ownership/Configuration/State/Runtime/Startup/Research Audit run 768 (`51090952116`)
+- Exact diff was rechecked and PR #342 had no reviews or unresolved threads.
+- Expected-head guarded squash merge succeeded to main `3a655665671c20060de24e83e406a4901f3221cf`.
+- All four merge-head workflows passed:
+  - Architecture Debt Regression Gate run 420 (`51091687592`)
+  - Repository Safety and Performance Audit Validation run 643 (`51091687141`)
+  - Change Safety Audit run 524 (`51091687303`)
+  - Refactor/Ownership/Configuration/State/Runtime/Startup/Research Audit run 769 (`51091688425`)
+- Hosted exact Gunicorn startup smoke passed in job `157763113851`. This is the exact-head startup result; the incomplete local attempts were not promoted to passes.
+
+## Railway exact-head deployment evidence
+
+- Clean deployment `fb83d1f7-4251-4f15-bb1a-8ca3eb1cf966`: terminal `SUCCESS`, main commit `3a655665671c20060de24e83e406a4901f3221cf`, created 2026-12-22 09:09:37 CST, updated 09:10:14 CST.
+- Splendid deployment `64a55e94-e365-4cce-879e-af272f1f4024`: terminal `SUCCESS`, same exact main commit, created 09:09:37 CST, updated 09:10:41 CST.
+- No Railway setting, variable, credential, service state, volume, deployment, or auto-deploy configuration was mutated by this run.
+
+## Settled read-only runtime evidence
+
+### Splendid authoritative internal paper runtime
+
+- Observation completed 2026-12-22 09:15:30 CST in merge-head workflow run `51091688425`, job `157763974466`; runtime snapshot status `pass`.
+- Exact generated commit SHA: `3a655665671c20060de24e83e406a4901f3221cf`.
+- Bootstrap `ready`; root `ok`; paper status `ok`.
+- Accounting integrity `ok`; canonical ledger digest `dfdfdc471794ab45e0544c3251ea25314eb26cd242fc482d96ca1ddc13fce4af`; 358 ledger rows; 0 coverage issues.
+- Market data `pass`; risk `pass`; not halted; runner `pass`; last successful cycle 2026-12-22 09:04:44 CST.
+- Internal simulated equity/cash: $13,323.74 / $11,378.417393478896; these are not Alpaca broker account values.
+- Successor replay remains non-promotable: diagnosis `canonical_ledger_epoch_lineage_not_exactly_verified_v2`, 11 known invalid executions, although the latest canonical execution is not one of them.
+- The governed forward bundle remains `active_pending_forward_observations`; this does not authorize strategy promotion or replace the broker reconciliation gate.
+
+### Clean separate context
+
+- GET-only observation completed 2026-12-22 09:16:50 CST with `runtime_research_snapshot.py`; status `warn`.
+- Exact system-sentinel generated commit SHA: `3a655665671c20060de24e83e406a4901f3221cf`.
+- Bootstrap `ready`; root `ok`; paper status `ok`; 12/13 endpoints reachable.
+- Self-check endpoint remained the single classification failure; no equity/cash/position result was available from it.
+- Canonical ledger digest `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`; 55 rows; chain valid; epoch lineage remains legacy/successor-split.
+- Accounting `warn`: 193 coverage issues and 50 economic issues.
+- Risk `fail`, halted for daily loss limit; governed restart `blocked`; paper execution disabled; recovery gate `fail`; no halt clear or state write authorized.
+- Runner status `pass` only establishes observation/cycle health, not order ownership or safe writer exclusivity.
+- Clean and Splendid remain different account contexts. Their balances and P/L must not be compared or combined.
+
+## Stabilization acceptance checklist
+
+1. Authoritative broker vs simulation reporting labeled by source and date: **partial**. Internal simulations are labeled; private Alpaca paper identity/order evidence is still unavailable.
+2. Broker orders/fills/positions matched to journal/execution IDs: **blocked** on unchanged private broker evidence.
+3. Risk/accounting/ledger checks: **partial**. Splendid passes current checks; Clean remains halted with 193 coverage and 50 economic issues plus self-check classification failure.
+4. Exact deployed SHA parity: **pass** for Clean and Splendid at `3a655665671c20060de24e83e406a4901f3221cf`.
+5. Rollback: **code proof advanced**. Exact bundle/receipt/ledger/state drift rejection is tested; no production writer registration or rollback activation was attempted.
+6. Cost impact and safe Clean retirement: **blocked**. No Clean compute stop or auto-deploy change is authorized until broker ownership/dependency reconciliation passes and rollback/evidence retention is approved.
+
+## Next executable step
+
+- Continue Issue #84 on a new focused branch with the next smallest **sandbox-only** review-boundary proof: consume `WriterRegistrationBoundaryProof` in an independent cutover-review artifact that verifies exact main/deployment parity and leaves `runtime_single_writer_registration` as the only explicit unproven blocker.
+- Do not add a runtime registration API, call production registration, activate a writer, stop Clean, alter credentials, clear the halt, or mutate any persistent evidence.
+- Broker reconciliation and Clean retirement remain gated on private account evidence; do not repeat the unchanged request.
+
+---
+
+# 2026-12-21 09:26 CST — Issue #84 coordinator recovery proof merged and settled; production activation remains prohibited
+
+## Outcome
+
+- PR #341 merged by guarded expected-head squash after all mandatory exact-head PR workflows passed. Exact reviewed head: `f95305d98d0cf061616e3491060305c903582772`; exact main/merge SHA: `9421cec879f75f15c1562d8d34559dc87c4d8458`.
+- The sandbox-only immutable cutover proof now binds the independent current-adapter/candidate-transaction/rollback-canary evidence to the exact `SandboxLedgerStateCoordinator` transaction path. It injects a deterministic interruption after the first durable row of a two-row append, resumes the missing ledger row and StateStore commit, proves the next identical restart returns `already_committed` without changing either file, and rejects a stale competing transaction without byte changes.
+- Exact execution IDs are bound across both proof halves; missing or duplicated IDs, receipt drift, state-envelope drift, rollback-canary drift, restart byte drift, and stale-writer mutation all fail closed. Runtime registration, production writes, order authority, activation, strategy, risk, ML, credentials, broker state, history, services, volumes, and schedules remain unchanged.
+- The mandatory change-safety selector now includes the focused entrypoint/coordinator parity regression, eliminating the prior exact-head coverage gap.
+
+## Validation and deployment evidence
+
+- Local exact validated commit `d7772ed0b0d1d36b03ebf97bccaee53dcda867c7`; all four published remote file blobs matched local Git object hashes exactly.
+- Local: focused recovery/ledger 35 passed; all Issue #84 tests 166 passed plus 21 subtests; exact-head impact-aware suite 104 unittest plus 92 pytest; repository/config/structural/ownership/typed-config/debt gates passed with 0 new criticals or warnings; exact diff check passed.
+- Local Gunicorn attempt did not pass and was recorded: at 93.09 seconds it remained `loading` in `legacy_wsgi_import` and the sandbox logged control-server `Operation not permitted`. No local pass was claimed.
+- PR-head workflows all passed: architecture debt `50831205552`, change safety `50831205447`, refactor/startup `50831205449`, repository safety `50831205466`; the exact PR-head Gunicorn smoke passed.
+- Merge-head workflows all passed after one bounded failed-job retry once the runtime settled: repository `50831629677`, architecture debt `50831629682`, change safety `50831629793`, refactor/startup/settled runtime/governed evidence `50831629792`. The initial governed-evidence attempt failed during bootstrap/snapshot transition; a fresh exact-head snapshot reproduced a passing artifact before the bounded retry. No code or configuration changed for the retry.
+- Clean deployment `22e5cde0-40c4-4968-8285-00f276bdbc13`: terminal SUCCESS at exact main SHA, rollback available. Settled read-only snapshot at 2026-12-21 09:22 CST reached 13/13 endpoints and exact sentinel SHA but remains deliberately degraded/halted: canonical ledger 55 rows, digest `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`, 193 coverage issues, 50 economic issues, no positions, internal equity/cash `-26064.31`, canonical-state parity failure. Clean was not stopped, retired, repaired, or made authoritative.
+- Splendid deployment `b6211365-1295-4218-8648-1181e5740802`: terminal SUCCESS at exact main SHA, rollback available. Settled read-only snapshot at 2026-12-21 09:22 CST: ready/delegating, self-check/daily audit/accounting/ledger/risk/runner/market data passed; canonical chain true, 347 rows, digest `bb7e729f45112bfce8148ad9adccad33027eab092988833eb5f1546f911d372e`, 0 coverage/economic issues, equity `13334.41`, cash `9734.115135314489`, positions RKT/VRT, risk not halted. System sentinel was transiently unavailable in one independent capture; the mandatory bounded rerun subsequently accepted an exact-SHA 13/13 snapshot.
+- Governed artifact state is `active_pending_forward_observations`; sole blocker `post_start_forward_observations`; locally reproduced bundle digest `e01a0187c7960b25dbbac7a8e4e179e428ad3852f373921eb5c6afa54aa7bc14`. This is evidence, not production-writer activation.
+- Both Clean and Splendid continue to auto-deploy `main`, so independent paper execution remains possible. Alpaca order ownership, broker reconciliation, an enforced broker single writer, and safe Clean retirement are not established by this architecture proof.
+
+## Stabilization and deadline accountability
+
+- December 1 review remains missed: 0 days remaining; 20 days overdue on 2026-12-21. The milestone is failed because Alpaca order ownership, broker/internal reconciliation, an enforced broker single-writer boundary, measured retirement savings, and independently verified complete net paper performance remain unresolved. No profitability claim is supported.
+- Private broker evidence remains the unchanged external gate for Alpaca ownership/reconciliation and Clean retirement; it was not re-requested. No Clean stop, production writer activation, live authority, or AI execution authority occurred.
+
+## Next executable step
+
+Keep the accepted writer contract disabled in production. On the existing Issue #84 path, add the smallest sandbox-only composition proof that consumes this exact combined bundle at the writer-registration boundary and proves fail-closed refusal when the bundle, deployed SHA, rollback receipt, or current ledger/StateStore boundary drifts. Do not register the production writer or stop Clean. Broker ownership/reconciliation remains separately gated by unchanged private evidence.
+
+---
+
+# 2026-12-19 09:18 CST — Issue #84 independent entrypoint/canary parity merged; runtime activation remains blocked
+
+## Outcome
+
+- PR #340 merged by guarded squash after all mandatory exact-head PR workflows passed. Exact reviewed head: `9f9b7f67945c63f21a8a842a9b963e7084b52a33`; exact main/merge SHA: `9b90f0fed069c2f162191895fa35c63beff1d93a`.
+- The new shadow-only disposable proof independently invokes the exact current `CanonicalLedgerEvidenceAdapter.prepare_projection` entrypoint and candidate `SingleOwnerProjectionTransaction.prepare` entrypoint over one frozen digest-bound input. It requires exact receipt parity, exact execution-ID coverage with no missing/duplicated fills, and binds the exact candidate next-envelope payload digest to the isolated rollback canary.
+- A different valid SHA-256 canary is rejected fail-closed. The proof also binds restored-baseline parity, restart parity, and the typed rollback receipt's single-writer exclusivity. No runtime writer was registered and no production state, broker, order, credential, strategy, risk, history, service, volume, or schedule change was made.
+- Explicit remaining proof gap: the existing coordinator regressions separately prove partial-append interruption recovery, restart idempotency, stale competing transaction rejection, and exact ledger/StateStore parity, but PR #340 does not yet combine those coordinator observations into this immutable entrypoint/canary artifact. Runtime single-writer registration remains blocked.
+
+## Validation and deployment evidence
+
+- Local: focused entrypoint/rehearsal 10 passed; all Issue #84 164 passed plus 21 subtests; impact-aware suite 100 unittest plus 86 pytest; repository/config/structural/ownership/typed-config/debt gates passed with 0 new criticals or warnings.
+- PR-head workflows passed: `50503245797`, `50503245783`, `50503245760`, `50503245746`; both exact Gunicorn startup/bootstrap smokes passed.
+- Merge-head workflows all passed: repository `50503442989`, architecture debt `50503442990`, change safety `50503442991`, and refactor/startup/settled runtime snapshot `50503442983`. Manual exact-head settled read-only acceptance below independently matched.
+- Clean deployment `18da2d51-0e4b-4be3-992b-c5a954964503`: SUCCESS at exact merge SHA. Clean remains deliberately unretired and degraded/halted: canonical ledger 55 rows, digest `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`, 193 coverage issues, 50 economic issues, no positions, internal equity `-26064.31`, and canonical-state parity failure. No pause or stop was performed.
+- Splendid deployment `3a5b0e26-961e-483e-8c98-d005cb36f8df`: SUCCESS at exact merge SHA. Settled read-only snapshot at 2026-12-19 09:18 CST reached 13/13 endpoints; system sentinel/self-check/daily audit/accounting/ledger/risk/runner/market-data passed. Canonical ledger 345 rows, digest `65fcb1b5a870813fecaee6ac540c41cdcd07be26c69a7248b53c60294d198dcf`; cash `13334.405835314488`, equity `13334.41`, no positions; V2 disabled and no promotion.
+- Both services again auto-deployed `main`, so independent deployment remains possible. This architecture proof does not establish Alpaca order ownership, a broker single writer, or safe Clean retirement.
+
+## Stabilization/deadline accountability
+
+- December 1 review remains missed: 0 days remaining; 18 days overdue on 2026-12-19. Stabilization milestone is still failed because broker order ownership, broker/internal reconciliation, a verified broker single-writer boundary, measured compute retirement savings, and independently verified complete net paper performance remain unresolved. No profitability claim is supported.
+- Private broker evidence remains the unchanged external gate for Alpaca ownership/reconciliation and Clean retirement; it was not re-requested. No Clean stop, writer activation, live authority, or AI execution authority occurred.
+
+## Next executable step
+
+Extend the same disposable proof with one digest-bound coordinator artifact that exercises the already-tested partial-append interruption recovery, restart retry, and stale competing-transaction rejection while preserving exact ledger/StateStore bytes and execution-ID coverage. Keep runtime registration disabled; broker reconciliation and Clean retirement remain separately gated.
+
+---
+
+# Project Handoff — start here (December 18, 2026, Central)
+
+Repository: sterlingfancher-cmyk/Trading-bot. Owner: primary engineering agent. Read live [Issue #84](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/84), preservation/reconciliation [Issue #324](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/324), deadline accountability [Issue #325](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/325), current main and open PRs before starting. This checkpoint preserves the emergency stabilization boundaries and December 1 owner directive. The December 1 review date is missed: 0 days remain and this checkpoint is 17 calendar days overdue. Do not move the deadline or claim profitability.
+
+## Resume here — Issue #84 canonical backend identity binding merged; still no runtime writer
+
+- Current main and settled deploy SHA: `10869a47524ede1be12007651564e530bad74238`.
+- [PR #339](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/339) merged by guarded squash with exact reviewed head `09fa1ff5dfedfd4b835fb98f29f25588c8071336`.
+- Exact scope: added immutable `ProductionLedgerBackendBinding` evidence for the existing `canonical_execution_ledger.append_execution` owner; binds owner source digest, backend version, canonical filename, and path-resolution contract without resolving credentials or reading/writing ledger rows.
+- The default-disabled adapter accepts only the exact binding class; the cutover contract and inactive registration/rollback rehearsal carry its digest and reject structural substitutes, identity drift, contradictory blockers, and authority claims.
+- The completed adapter/backend blockers are removed only for this exact bound candidate. Independent cutover review and runtime single-writer registration remain blockers.
+- This is architecture-only. It does **not** invoke the legacy/current production append entry point, bind an enabled exact-intent write path, register a runtime writer, commit StateStore, place orders, alter strategy/risk, mutate ledgers/state/history, clear a halt, or stop Clean. Architecture is not finished.
+
+### Validation and exact-head gates
+
+- Focused backend/adapter/contract/rehearsal: 35 passed.
+- All Issue #84 tests: 160 passed plus 21 subtests.
+- Change-safety gate tests: 21 passed; exact local impact-aware/canonical regressions passed.
+- Repository/config/structural/ownership/typed-config/debt checks passed with 0 new criticals or warnings; `git diff --check` and compile passed.
+- PR-head Actions all passed: repository safety `50322176729`, architecture debt `50322176848`, refactor/ownership `50322176882`, change safety `50322176869`.
+- PR-head exact Gunicorn startup and bootstrap smokes passed; final exact-head decision passed.
+- Merge-head push Actions all passed at `10869a475...`: repository safety `50322518600`, architecture debt `50322518626`, refactor/ownership `50322518618`, change safety `50322518674`.
+- Merge-head exact Gunicorn startup and bootstrap smokes passed; the runtime-research-snapshot job completed and published success.
+
+### Exact Railway deploy parity and settled read-only acceptance
+
+Both same-repo services independently auto-deployed the merge SHA. Duplicate main auto-deploy remains possible; no single broker-writer claim is established.
+
+| Runtime | Deployment | Exact SHA | Settled evidence |
+|---|---|---|---|
+| Clean / Trading-bot | `f0b70c1c-4212-4dff-aacb-37bcf193acf0` | `10869a475...` | SUCCESS; rollback available; 13/13 read endpoints reachable; legacy epoch; risk halted; governed paper execution blocked; audit/self-check degraded |
+| Splendid / web | `3d819ba7-38ba-4723-9b9f-ac8e56ba9085` | `10869a475...` | SUCCESS; rollback available; 13/13 read endpoints reachable; settled acceptance pass |
+
+Settled Splendid read-only snapshot at approximately 09:11 CST:
+- sentinel quiet/pass at exact merge SHA, incident count 0; self-check and daily audit pass;
+- accounting OK with coverage/economic issues 0;
+- canonical chain valid, 342 rows, digest `3d4aee865c3ba6bcc78e90661fa40a6a60d5a7dc8f7b7959727be27d73d27068`;
+- epoch `stable-paper-v5-20260914-issue222-flat-successor01`;
+- risk unhalted, runner pass/no active error, market data pass;
+- internal simulation cash `10390.958479092249`, equity `13290.17`, positions PANW/RKLB/HIVE;
+- latest canonical execution ID `08426c8869f64adaad644ea6bf22b0ad` matches the governed restart receipt and is an RKLB long partial exit recorded at epoch time `1797605175` (2026-12-18 08:46:15 CST);
+- journal recovery candidate remains WARN with 47,848 journal rows and 274 deduplicated execution rows; canonical accounting/audit still pass. This is internal runtime evidence, not an Alpaca broker join.
+- governed v5 internal paper simulation enabled; read endpoints declare `places_orders=false`; V2 disabled/not run and no promotion.
+- the verified-v2 recovery endpoint remains a nonblocking superseded legacy diagnostic.
+
+Settled Clean read-only snapshot:
+- exact same commit; 13/13 endpoints reachable; sentinel WARN/incident count 4;
+- self-check FAIL (`risk_halted`, `self_defense_active`, `canonical_state_parity`); daily audit FAIL;
+- accounting WARN: 193 coverage and 50 economic issues;
+- canonical chain valid, 55 rows, digest `7f587d15fae776c0bc9ed577783ed060e1dc93b427081335fac7c0c116be1bc0`, legacy canonical epoch;
+- risk halted for daily loss limit 3.0%; runner pass/no active error; no positions;
+- governed paper execution false/blocked; internal cash/equity about `-26064.31`;
+- latest canonical execution ID `e746b3e674654f9199402c8904df1f43` is the old HOOD long exit timestamped 2026-08-14 08:51:07 CDT;
+- no pause, stop, credential change, volume change, or auto-deploy change was performed or claimed.
+
+Do not compare Clean internal simulation P/L, Splendid internal simulation P/L, and the user-observed Alpaca PAPER dashboard as one account. Current private broker order/account evidence remains unavailable here. Alpaca order ownership, brokerage endpoint/account fingerprint matching, broker positions/open orders, broker order IDs/timestamps, and proof that independent broker orders are impossible remain unresolved. No other broker integration was verified from current private evidence.
+
+## Acceptance checklist before any Clean retirement proposal
+
+- [ ] Dated authoritative Alpaca PAPER account/order/fill/position evidence is matched to runtime journal/execution IDs without revealing credentials or account numbers.
+- [ ] Clean and Splendid brokerage endpoint modes and non-secret account fingerprints are independently verified.
+- [ ] A single explicit broker execution writer/owner is proven; duplicate independent order generation is impossible or operator-paused with verified evidence.
+- [ ] Canonical ledger, accounting, risk, positions, open orders, and historical exceptions reconcile or are documented without fabricated P/L.
+- [x] Exact deployed SHA parity and rollback availability captured for this merge.
+- [ ] Durable-volume recovery is proved for the final cutover.
+- [ ] Monthly Railway cost baseline and measured post-change impact are documented.
+- [ ] Only after all gates pass: propose stopping Clean compute while retaining its volume and disabling duplicate auto-deploy. Do not execute that proposal without the authorized change boundary.
+
+## Next executable work
+
+Continue Issue #84 behind the accepted disabled writer contract: independently invoke the actual current and replacement entry points on one frozen input digest in disposable state; bind the rollback canary payload hash to the exact candidate next envelope; add a negative substituted-valid-canary case; and prove interruption/restart plus competing-process rejection with exact ledger/StateStore parity and no missing or duplicated fills. Keep runtime registration and production activation disabled. Preserve #324/#325 evidence without repeating unchanged private-evidence requests. Broker reconciliation and Clean retirement remain blocked on private broker evidence and an approved single-writer cutover.
+
+No strategy, ML, research promotion, risk threshold, credentials, live mode, schedule, persistent volume, immutable history, Clean compute, or runtime writer activation changed in this run. Existing once-daily pre-close reporting automation was not changed.
+
+---
+
+# Project Handoff — start here (December 17, 2026, Central)
+
+Repository: sterlingfancher-cmyk/Trading-bot. Owner: primary engineering agent. Read live [Issue #84](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/84), preservation/reconciliation [Issue #324](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/324), deadline accountability [Issue #325](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/325), current main and open PRs before starting. This checkpoint preserves the emergency stabilization boundaries and the December 1 owner directive. The December 1 review date is missed: 0 days remain and this checkpoint is 16 calendar days overdue. Do not move the deadline or claim profitability.
+
+## Resume here — Issue #84 disabled production adapter merged, still non-authoritative
+
+- Current main and settled deploy SHA: `c698ff33ff55a066a8d14dc81b3a67be775d3248`.
+- [PR #338](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/338) merged by guarded squash with exact expected head `8665a34c1abc96631715575d094800e8f02d189d`.
+- Exact scope: added `ProductionLedgerIntentWriterAdapter`, default-disabled and restricted to exact `SandboxLedgerIntentWriter`; tightened the writer contract and registration rehearsal so a structural/subclass substitute or a delegate declaring production connection, runtime registration, production-write authority, or order authority cannot satisfy the adapter seam.
+- This is architecture-only. It does **not** bind a production backend, register a runtime writer, place orders, activate a writer, clear a halt, modify strategy/risk, mutate ledgers/state/history, or stop Clean.
+- Remaining Issue #84 blockers are explicit: independent review, real production backend binding behind the accepted contract, and an approved runtime single-writer registration/cutover with restart/idempotency and rollback proof. No production writer activation is authorized.
+
+### Validation and exact-head gates
+
+- Local focused adapter/contract/rehearsal: 27 passed.
+- All Issue #84 tests: 152 passed plus 21 subtests.
+- Exact local change-safety source: 95 unittest plus 80 pytest passed; exact-head match and policy decision passed.
+- Repository/config/structural/ownership/typed-config/debt checks passed with 0 new criticals or warnings; `git diff --check` and compile passed.
+- PR-head Actions all passed: repository safety `50084135401`, architecture debt `50084135453`, refactor/ownership `50084135493`, change safety `50084135516`.
+- Merge-head push Actions all passed at `c698ff33...`: repository safety `50084694985`, architecture debt `50084694687`, refactor/ownership `50084694577`, change safety `50084694623`.
+- Merge-head `refactor-audit` exact Gunicorn startup smoke passed; `runtime-research-snapshot` passed and published its snapshot status.
+- Merge-head change-safety exact Gunicorn bootstrap smoke and final exact-head decision passed.
+
+### Exact Railway deploy parity and settled read-only acceptance
+
+Both same-repo services independently auto-deployed the merge SHA; duplicate main auto-deploy therefore remains possible and no single broker-writer claim is established.
+
+| Runtime | Deployment | Exact SHA | Settled evidence |
+|---|---|---|---|
+| Clean / Trading-bot | `61302ce2-4815-4bce-a051-461824d859ad` | `c698ff33...` | SUCCESS; 1 replica; 5 GB persistent volume; legacy epoch; risk halted; governed paper execution blocked; audit/self-check degraded |
+| Splendid / web | `78af193b-0ee5-4efd-a943-2eb319c7a6e1` | `c698ff33...` | SUCCESS; 1 replica; 5 GB persistent volume; 13/13 read endpoints reachable; settled acceptance pass |
+
+Settled Splendid snapshot at approximately 09:15 CST:
+- sentinel quiet/pass, incident count 0; self-check and daily audit pass;
+- accounting OK with coverage/economic issues 0;
+- canonical chain valid, 334 rows, digest `95ccfe901d669d1feec852f57bcbffe9b513130210e1f2fd460bed089146810f`;
+- epoch `stable-paper-v5-20260914-issue222-flat-successor01`;
+- risk unhalted, runner pass/no active error, no positions, internal simulation cash `13096.266981095212` and equity `13096.27`;
+- governed v5 paper simulation enabled; this is not evidence of an Alpaca broker writer;
+- V2 disabled/not run and no promotion. The recovery-gate endpoint remained explicitly classified nonblocking/superseded.
+
+Settled Clean snapshot:
+- exact same commit, all 13 read endpoints reachable, but overall WARN with 4 incidents;
+- self-check FAIL: `risk_halted`, `self_defense_active`, `canonical_state_parity`; daily audit FAIL;
+- accounting WARN: 193 coverage and 50 economic issues;
+- canonical chain valid but only 55 rows, legacy epoch `legacy-pre-stable-core`;
+- risk halted for daily loss limit 3.0%; runner reports no active error; no positions;
+- governed paper execution false/blocked; reported internal cash/equity about `-26064.31`;
+- no pause or stop was performed or claimed.
+
+Do not compare Clean internal simulation P/L, Splendid internal simulation P/L, and the user-observed Alpaca PAPER dashboard as one account. Fresh private broker order/account evidence remains unavailable here, so Alpaca order ownership, account fingerprint matching, open-order/position parity, and proof that independent broker orders are impossible remain unresolved.
+
+## Acceptance checklist before any Clean retirement proposal
+
+- [ ] Dated authoritative Alpaca PAPER account/order/fill/position evidence is matched to runtime journal/execution IDs without revealing credentials or account numbers.
+- [ ] Clean and Splendid brokerage endpoint modes and non-secret account fingerprints are independently verified.
+- [ ] A single explicit broker execution writer/owner is proven; duplicate independent order generation is impossible or operator-paused with verified evidence.
+- [ ] Canonical ledger, accounting, risk, positions, open orders, and historical exceptions reconcile or are documented without fabricated P/L.
+- [x] Exact deploy SHA parity captured for this merge.
+- [ ] Rollback and durable-volume recovery are proved for the final cutover.
+- [ ] Monthly Railway cost baseline and measured post-change impact are documented.
+- [ ] Only after all gates pass: propose stopping Clean compute while retaining its volume and disabling duplicate auto-deploy. Do not execute that proposal without the authorized change boundary.
+
+## Next executable work
+
+Continue the smallest Issue #84 change behind the accepted writer contract: bind a concrete non-ordering production ledger backend in isolation, add focused restart/idempotency and rollback regressions, and take it through exact-head review/CI. Keep runtime registration and production activation disabled. In parallel preserve #324/#325 evidence, but do not repeat unchanged private-evidence requests. Broker reconciliation and Clean retirement remain blocked on private broker evidence and an approved single-writer cutover.
+
+No strategy, ML, research promotion, risk threshold, credentials, live mode, schedule, persistent volume, immutable history, Clean compute, or runtime writer activation changed in this run. Existing once-daily pre-close reporting automation was not changed.
+
+---
+
+# Project Handoff — start here (December 16, 2026, Central)
 
 Repository: sterlingfancher-cmyk/Trading-bot. Owner: primary engineering agent. Read the live [roadmap #328](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/328), current main and open PRs before starting. This section supersedes dated instructions below. Do not reset the missed December 1 deadline or treat scheduled runs as completed engineering.
 
-**Resume here:** [PR #327](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/327) is open, not merged or deployed at this check. Head b059386d72ffaa35c35477e77fe31bb6d628f7c3 pins ledger owner and target interface in the cutover contract. 16 focused tests passed locally; all four exact-head workflows report success. Inspect the published diff, affected invariants, Gunicorn smoke steps and current mergeability against latest main. Revalidate if the head changes. Merge only after required gates; verify settled Splendid deployment and runtime before marking shipped.
+**Resume here:** [PR #337](https://github.com/sterlingfancher-cmyk/Trading-bot/pull/337) was squash-merged as exact main `2c3479ce247a8a8368d2b77dcfc89b6faae138e4`. It adds a typed, digest-bound, shadow-only registration/rollback rehearsal joining the accepted writer contract, captured identical-input projection fixture, typed StateStore rollback receipt and inactive ledger/state coordinator descriptor. It proves deterministic restart/idempotency, single-process writer exclusion, ledger-before-state ordering, exact next revision and restored-payload rollback without registering a runtime writer. Independent cutover review, a production adapter and runtime single-writer registration remain explicit blockers. No activation is authorized.
 
-**Engineering path (#84):** Next implement the isolated ledger writer adapter and state coordinator. Test long/short entries, partial/final exits, retry after interruption between journal/ledger/state, and competing writers. Require exactly one event per fill, matching quantities, equity and P/L, intact hash chain, and rollback/restart without history edits. Compare projections on identical inputs. No automatic production writer activation. Keep rules sole execution authority, AI shadow-only, paper-only, hard-risk limits intact. Never clear a halt for acceptance or casually call /paper/run.
+**Engineering path (#84):** The isolated sandbox writer, ledger/state coordinator, exact identical-input projection fixture and inactive registration/rollback rehearsal are now implemented and accepted. Next ship the smallest reviewed production-adapter implementation behind the same contract while leaving it unregistered and incapable of production writes by default; then obtain independent cutover review before any separate runtime single-writer decision. Reuse the accepted long/short, partial/final exit, interruption, competing-writer, exact-event, chain, projection and rollback proofs. No automatic production writer activation. Keep rules sole execution authority, AI shadow-only, paper-only and hard-risk limits intact. Never clear a halt for acceptance or casually call `/paper/run`.
 
-**Separate operational track (#324/#325):** Splendid (splendid-creativity, web-production-e1796.up.railway.app) is the authoritative INTERNAL simulator. Clean (dazzling-dedication, trading-bot-clean.up.railway.app) is a separate legacy service with a volume and retained halt. Alpaca PAPER is a third accounting context. On Dec 1 morning both services reported 78d36138198eeec0895ecef998539467e4943edb and places_orders=false. Splendid passed with 272 ledger rows and 184 current-epoch rows matching state. Clean had 55 ledger rows, 37 state rows and 18 omissions. Neither current journal provides broker order IDs. Pre-close report: Splendid equity $13,229.83, realized +$9.77 and unrealized +$88.65 (simulation, not broker or final close). Profitability not demonstrated.
+**Separate operational track (#324/#325):** Splendid (splendid-creativity, `web-production-e1796.up.railway.app`) remains the authoritative INTERNAL simulator. Clean (dazzling-dedication, `trading-bot-clean.up.railway.app`) remains a separate legacy service with its retained 5 GB volume and unreconciled halted state. Alpaca PAPER remains a third accounting context. On December 16 Railway showed both services automatically deployed exact main `2c3479ce...` successfully; this confirms duplicate main auto-deploy is still active and does not establish broker ownership. Splendid's 09:22 CST exact-head snapshot passed 13/13 endpoints, self-check, audit, accounting, canonical chain, market data, runner and risk; it had one internal simulated ETN position, equity `$13,108.94`, 333 chain-valid rows and `places_orders=false`. Clean remained independently reachable with `places_orders=false`, self-check/audit failing, 193 coverage issues, 50 economic issues, equity `-$26,064.31`, and sentinel incident/warn. Neither current journal provides broker order IDs. Profitability and broker reconciliation are not demonstrated.
 
 The [Dec 1 hard review](https://github.com/sterlingfancher-cmyk/Trading-bot/issues/325#issuecomment-7315311645) accepted 0/5 milestones fully. April API fills, operator confirmation of no manual trades, attribution of the April NVDA order to Clean, and Clean volume evidence were already supplied. Reuse the dated records below. Other April orders must not be attributed as exact matches without evidence. Current broker ownership/open orders/positions, full reconciliation, restorable Clean backup, provider dependencies and measured savings remain separate gates. Preserve evidence; no Clean stop, deletion, broker changes or credentials requested in chat. Verify rollback and obtain required operator cutover decision before stopping compute/auto-deploy; verify next normal release reaches Splendid only and measure actual savings. Unavailable provider evidence does NOT block isolated #84 engineering.
+
+**December 16 acceptance:** Local validation passed 36 focused tests and the full 145-test Issue #84 suite (21 subtests), plus repository, Railway config, structural, ownership, architecture-debt, exact-head change-safety, compile and diff checks. PR-head runs `49829352740`, `49829352710`, `49829352731` and `49829352737` all passed, including exact Gunicorn bootstrap and startup smokes. Merge-head runs `49829889612`, `49829889623`, `49829889508` and `49829889615` all passed. Railway deployment `d292b475-7f10-4832-948f-5cac23201992` reached `SUCCESS` on Splendid with the exact merge SHA and retained 5 GB `/app/data` volume. Runtime artifact `17015622430` is bound to that merge SHA with independently matched ZIP SHA-256 `975e18537bbd9cb990431ab06f743986409bdc6b1859aa0f6f1f9f81c217b319`. Clean also auto-deployed the merge and retained its 5 GB `/data` volume; no stop, credential, state, history, risk, strategy, broker or writer-authority change was made.
 
 **After stabilization:** #321 owns session performance evidence (net costs, drawdown, holding time, exit reasons; Nov 11 low-participation case). #202 owns the frozen hold_10d comparison. No duplicate jobs, tuning on the forward sample or promotion without VALIDATION_POLICY.md gates.
 
