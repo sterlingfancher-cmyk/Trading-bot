@@ -14,7 +14,12 @@ import re
 from types import MappingProxyType
 from typing import Any, Mapping
 
-from trading.ledger_writer_contract import AUTHORITY
+from trading.entrypoint_canary_parity import Issue84DisposableCutoverProof
+from trading.ledger_writer_contract import (
+    AUTHORITY,
+    CURRENT_OWNER,
+    PRODUCTION_ADAPTER_INTERFACE,
+)
 from trading.writer_registration_rehearsal import WriterRegistrationBoundaryProof
 
 
@@ -58,7 +63,7 @@ class ExactHeadWorkflowEvidence:
     def __post_init__(self) -> None:
         if self.name not in REQUIRED_WORKFLOWS:
             raise WriterCutoverReviewError("unexpected cutover-review workflow")
-        if not isinstance(self.run_id, int) or self.run_id <= 0:
+        if type(self.run_id) is not int or self.run_id <= 0:
             raise WriterCutoverReviewError("workflow run id must be positive")
         if self.event not in {"pull_request", "push"}:
             raise WriterCutoverReviewError("workflow event must be exact-head PR or push")
@@ -122,16 +127,16 @@ class IndependentCutoverReviewArtifact:
         ):
             raise WriterCutoverReviewError("cutover review must remain independent and inactive")
         if not all(
-            (
+            value is True for value in (
                 self.independent_review_completed,
                 self.exact_diff_reviewed,
                 self.exact_head_gates_passed,
                 self.deployment_parity_passed,
             )
-        ) or self.unresolved_review_threads != 0:
+        ) or type(self.unresolved_review_threads) is not int or self.unresolved_review_threads != 0:
             raise WriterCutoverReviewError("cutover review evidence is incomplete")
         if any(
-            (
+            value is not False for value in (
                 self.runtime_single_writer_registration_proven,
                 self.registration_authorized,
                 self.runtime_registration,
@@ -165,6 +170,8 @@ class IndependentCutoverReviewArtifact:
             if not _DEPLOYMENT_ID.fullmatch(value):
                 raise WriterCutoverReviewError(f"{name} must be an exact deployment id")
             object.__setattr__(self, name, value)
+        if self.clean_deployment_id == self.splendid_deployment_id:
+            raise WriterCutoverReviewError("Clean/Splendid deployment IDs must be distinct")
         if not (
             self.clean_deployed_sha
             == self.splendid_deployed_sha
@@ -177,9 +184,12 @@ class IndependentCutoverReviewArtifact:
                 "cutover review must retain runtime single-writer registration blocker"
             )
         object.__setattr__(self, "remaining_blockers", blockers)
+        rows = tuple(self.workflow_evidence)
+        if any(type(row) is not ExactHeadWorkflowEvidence for row in rows):
+            raise WriterCutoverReviewError("cutover review requires typed workflow evidence")
         evidence = tuple(
             sorted(
-                self.workflow_evidence,
+                rows,
                 key=lambda row: (row.event, row.name, row.run_id),
             )
         )
@@ -191,6 +201,8 @@ class IndependentCutoverReviewArtifact:
         observed_pairs = {(row.event, row.name) for row in evidence}
         if observed_pairs != expected_pairs or len(evidence) != len(expected_pairs):
             raise WriterCutoverReviewError("exact-head workflow evidence is incomplete")
+        if len({row.run_id for row in evidence}) != len(evidence):
+            raise WriterCutoverReviewError("exact-head workflow run IDs must be distinct")
         for row in evidence:
             expected_head = (
                 self.pull_request_head_sha
@@ -293,3 +305,74 @@ class IndependentCutoverReviewArtifact:
                 "version": VERSION,
             }
         )
+
+
+@dataclass(frozen=True)
+class InactiveWriterRegistrationPlan:
+    """Bind the reviewed bundle to a default-off paper registration plan.
+
+    This describes a disposition, not an operation: no backend, path, callback,
+    or authority-bearing token can be supplied. The underlying disposable proof
+    (not the plan) exercised the coordinator restart and rollback canary.
+    """
+
+    review: IndependentCutoverReviewArtifact
+    boundary: WriterRegistrationBoundaryProof
+    rehearsal: Issue84DisposableCutoverProof
+
+    def __post_init__(self) -> None:
+        review, boundary, rehearsal = self.review, self.boundary, self.rehearsal
+        if not (
+            isinstance(review, IndependentCutoverReviewArtifact)
+            and isinstance(boundary, WriterRegistrationBoundaryProof)
+            and isinstance(rehearsal, Issue84DisposableCutoverProof)
+        ):
+            raise WriterCutoverReviewError("registration plan requires typed evidence")
+        if (
+            review.registration_boundary_sha256 != boundary.proof_sha256
+            or review.merged_main_sha != boundary.deployed_commit_sha
+            or review.candidate_interface != boundary.candidate_interface
+            or boundary.candidate_interface != PRODUCTION_ADAPTER_INTERFACE
+        ):
+            raise WriterCutoverReviewError("reviewed registration boundary drifted")
+        if (
+            boundary.cutover_proof_sha256 != rehearsal.proof_sha256
+            or boundary.rollback_receipt_sha256
+            != rehearsal.entrypoint.rollback_receipt_sha256
+            or boundary.ledger_file_sha256
+            != rehearsal.coordinator.recovered_ledger_file_sha256
+            or boundary.state_file_sha256
+            != rehearsal.coordinator.recovered_state_file_sha256
+        ):
+            raise WriterCutoverReviewError("reviewed disposable rehearsal drifted")
+
+    def to_dict(self) -> Mapping[str, Any]:
+        payload = {
+            "version": "stable-paper-core-v3-inactive-registration-plan-v1",
+            "review_sha256": self.review.review_sha256,
+            "registration_boundary_sha256": self.boundary.proof_sha256,
+            "rehearsal_sha256": self.rehearsal.proof_sha256,
+            "reviewed_main_sha": self.review.merged_main_sha,
+            "current_ledger_owner": CURRENT_OWNER,
+            "default_restart_owner": CURRENT_OWNER,
+            "rollback_target_owner": CURRENT_OWNER,
+            "rollback_default_armed": True,
+            "candidate_interface": self.review.candidate_interface,
+            "candidate_registered": False,
+            "remaining_blockers": self.review.remaining_blockers,
+            "authority": AUTHORITY,
+            "runtime_registration": False,
+            "registration_authorized": False,
+            "production_writes": False,
+            "state_store_commit_authority": False,
+            "order_authority": False,
+            "activation_performed": False,
+        }
+        return MappingProxyType({**payload, "plan_sha256": _digest(payload)})
+
+    def verify_resume(self, expected_plan_sha256: str) -> Mapping[str, Any]:
+        """Check an exact saved plan digest; never restore runtime ownership."""
+        payload = self.to_dict()
+        if payload["plan_sha256"] != expected_plan_sha256:
+            raise WriterCutoverReviewError("saved registration plan drifted")
+        return payload
