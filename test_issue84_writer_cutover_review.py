@@ -11,6 +11,7 @@ import pytest
 
 from test_issue84_writer_registration_rehearsal import _registration_boundary
 from trading.ledger_writer_contract import CURRENT_OWNER, PRODUCTION_ADAPTER_INTERFACE
+from trading.writer_registration_rehearsal import WriterRegistrationRehearsalError
 from trading.writer_cutover_review import (
     ExactHeadWorkflowEvidence,
     InactiveWriterRegistrationPlan,
@@ -141,6 +142,19 @@ def test_review_rejects_unvalidated_workflow_row(tmp_path):
     unvalidated = SimpleNamespace(**payload, to_dict=lambda: payload)
     with pytest.raises(WriterCutoverReviewError, match="typed workflow evidence"):
         _review(tmp_path, workflow_evidence=(unvalidated, *rows[1:]))
+
+
+@pytest.mark.parametrize("override", (
+    {"boundary_evidence_complete": "false"},
+    {"runtime_registration": None},
+    {"registration_authorized": 0},
+    {"production_writes": ""},
+))
+def test_review_rejects_nonliteral_registration_boundary(tmp_path, override):
+    boundary = _registration_boundary(tmp_path / "boundary")[2]
+    with pytest.raises(WriterRegistrationRehearsalError, match="cannot grant runtime authority"):
+        invalid = replace(boundary, proof_sha256="", **override)
+        _review(tmp_path / "review", boundary=invalid)
 
 
 def test_workflow_evidence_rejects_failed_or_unknown_check():

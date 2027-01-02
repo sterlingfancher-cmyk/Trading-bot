@@ -372,8 +372,8 @@ class WriterRegistrationBoundaryProof:
             raise WriterRegistrationRehearsalError(
                 "registration boundary must remain shadow-only and blocked"
             )
-        if not self.boundary_evidence_complete or any(
-            (
+        if self.boundary_evidence_complete is not True or any(
+            value is not False for value in (
                 self.registration_authorized,
                 self.runtime_registration,
                 self.production_writes,
